@@ -100,6 +100,15 @@ h1 span{color:var(--lime)}
 .tile span{font-size:13px;color:rgba(255,255,255,.8);position:relative}
 .t1{background:linear-gradient(150deg,#2d6bff,#1236a6)}.t2{background:linear-gradient(150deg,#e8b10c,#9a5a00)}.t2 svg{color:#fff6cf}
 .t3{background:linear-gradient(150deg,#14b86a,#0b5c3a)}.t4{background:linear-gradient(150deg,#3b4a66,#1b2436)}
+.newsln{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:12px 0 0;padding:9px 12px;background:transparent;border:0;border-top:1px solid #24324a;color:#9fb0c8;font:700 13px Saira,sans-serif;letter-spacing:.6px;cursor:pointer}
+.newsln b{color:#c6ff3d;font:800 14px "Saira Condensed",sans-serif;letter-spacing:1.5px}.newsln .dot{width:8px;height:8px;border-radius:50%;background:#c6ff3d;box-shadow:0 0 0 0 rgba(198,255,61,.7);animation:np 1.6s infinite}.newsln .dot.off{display:none}
+@keyframes np{0%{box-shadow:0 0 0 0 rgba(198,255,61,.6)}80%{box-shadow:0 0 0 9px rgba(198,255,61,0)}100%{box-shadow:0 0 0 0 rgba(198,255,61,0)}}
+.news{display:flex;flex-direction:column;gap:12px;max-height:62vh;overflow:auto;padding-right:4px}
+.nw{position:relative;background:linear-gradient(135deg,#16223a,#111b2e);border:1px solid #24324a;border-radius:16px;padding:12px 14px 12px 18px;text-align:left}
+.nw::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--c,#1f5fff)}
+.nw h3{margin:0 0 2px;font:800 19px "Saira Condensed",sans-serif;letter-spacing:.4px;color:#fff}.nw .when{font:700 12px Saira,sans-serif;color:#9fb0c8;margin:0 0 8px}.nw .when i{font-style:normal;color:#c6ff3d}
+.nw .new{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:#c6ff3d;color:#0d1420;font:800 11px Saira,sans-serif;vertical-align:2px}
+.nw ul{margin:0;padding:0 0 0 18px;color:#d6e2f5;font-size:14px;line-height:1.45}.nw li{margin:2px 0}
 .vhead{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 .vhead h2{font:800 28px "Saira Condensed",sans-serif;margin:0;flex:1}
 .back{appearance:none;border:2px solid #2b3b58;background:#16223a;color:#fff;width:44px;height:44px;border-radius:12px;font:800 26px/1 Saira,sans-serif;cursor:pointer}
@@ -164,6 +173,7 @@ h1 span{color:var(--lime)}
       <button class="tile t3" data-go="vOnline"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="16" r="7" fill="currentColor"/><circle cx="33" cy="16" r="7" fill="currentColor" opacity=".7"/><path d="M3 40c0-8 6-13 13-13s13 5 13 13zM22 40c1-7 5-13 11-13 7 0 12 5 12 13z" fill="currentColor"/></svg><b>Online 1 vs 1</b><span>Juega con un amigo</span></button>
       <button class="tile t4" data-go="vHelp"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="13" width="40" height="24" rx="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 20v10M9 25h10" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="22" r="2.6" fill="currentColor"/><circle cx="37" cy="28" r="2.6" fill="currentColor"/></svg><b>Cómo se juega</b><span>Controles y trucos</span></button>
     </div>
+      <button class="newsln" data-go="vNews" id="newsBtn"><span class="dot" id="newsDot"></span><b>NOVEDADES</b><span id="newsWhen"></span></button>
   </section>
   <section class="view hide" id="vQuick">
     <div class="vhead"><button class="back" data-go="vHome" aria-label="Volver">‹</button><h2>Partido rápido</h2></div>
@@ -190,6 +200,10 @@ h1 span{color:var(--lime)}
       <p class="oh" style="margin:16px 0 6px;font-size:16px">Historial contra amigos</p>
       <div id="h2h" class="h2h"></div>
     </div>
+  </section>
+  <section class="view hide" id="vNews">
+    <div class="vhead"><button class="back" data-go="vHome" aria-label="Volver">‹</button><h2>Novedades</h2></div>
+    <div class="news" id="newsList"></div>
   </section>
   <section class="view hide" id="vHelp">
     <div class="vhead"><button class="back" data-go="vHome" aria-label="Volver">‹</button><h2>Cómo se juega</h2></div>
@@ -1539,6 +1553,24 @@ function drawBenches(){const nx=nearX(),sx=nx?-nx:(nearSide()===0?1:-1);for(cons
       cx.fillStyle=tm.shirt;cx.fillRect(bd.X-r*1.3,bd.Y-r*2.4,r*2.6,r*2.6);cx.fillStyle=['#f1c27d','#8d5524','#e0ac69','#c68642'][i%4];cx.beginPath();cx.arc(hd.X,hd.Y,r,0,6.28);cx.fill()}
     q=quad([xa,1.95,z0],[xb,1.95,z0],[xb,1.95,z1],[xa,1.95,z1]);if(q){cx.fillStyle='rgba(190,215,240,0.28)';cx.fill();cx.strokeStyle='rgba(220,235,255,0.5)';cx.lineWidth=1;cx.stroke()}
     for(const zz of [z0,z1]){q=quad([xa,0,zz],[xb,0,zz],[xb,1.95,zz],[xa,1.95,zz]);if(q){cx.fillStyle='rgba(190,215,240,0.22)';cx.fill()}}}}
+/* ---------- novedades ---------- */
+const NEWS=[
+ {t:'2026-12-02T15:23:00+01:00',h:'Apartado de novedades',c:'#c6ff3d',l:['Esta página: aquí verás cada actualización con su fecha y hora','Las actualizaciones ahora se suben solas a tu app de GitHub']},
+ {t:'2026-12-02T14:55:00+01:00',h:'Defensa en línea, desmarques y porteros reales',c:'#1f5fff',l:['Los 4 defensas mantienen la misma altura para tirar el fuera de juego','Los defensas ya no salen a presionar: lo hacen los mediocentros','Los atacantes buscan hueco y hacen carreras al espacio','Estiradas con gravedad: impulso, vuelo corto, caída y levantarse']},
+ {t:'2026-12-02T14:30:00+01:00',h:'Versión app para el móvil',c:'#9b5de5',l:['Se instala desde GitHub en la pantalla de inicio','Pantalla completa, en horizontal y funciona sin internet']},
+ {t:'2026-12-02T11:24:00+01:00',h:'Balón que rueda',c:'#ff9f1c',l:['El balón gira de verdad al rodar y en el aire','Con nieve el balón es rojo']},
+ {t:'2026-12-02T11:06:00+01:00',h:'Córners FIFA, tipos de tiro y árbitro',c:'#e0262f',l:['Tiro normal, rosca, vaselina y raso, cada uno con sus pros y contras','Córners con cámara FIFA al atacar, carrerilla y zonas a elegir','Faltas: con la fuerza perfecta siempre pasa la barrera','Paradinha en penaltis, pared con PASE ↓ y control orientado','Árbitro con tarjetas, jueces de línea, recogepelotas y banquillos','Celebraciones, empujones, tropiezos y repetición con 2 cámaras']},
+ {t:'2026-12-02T10:30:00+01:00',h:'Pase al hueco y regates deslizando',c:'#2ec4b6',l:['Doble toque en PASE: pase al hueco','Desliza REGATE: arriba recorte, lado croqueta, abajo sombrero','Pases y conducción más fluidos']}
+];
+function agoTxt(ms){const m=Math.round(ms/60000);if(m<1)return 'hace un momento';if(m<60)return 'hace '+m+' min';const h=Math.round(m/60);if(h<24)return 'hace '+h+(h===1?' hora':' horas');const d=Math.round(h/24);return 'hace '+d+(d===1?' día':' días')}
+function whenTxt(t){const d=new Date(t);return d.toLocaleDateString('es-ES',{day:'numeric',month:'long'})+' a las '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
+function renderNews(){const last=NEWS[0].t;let seen='';try{seen=localStorage.getItem('f11-news')||''}catch(e){}
+  const w=document.getElementById('newsWhen');if(w)w.textContent='· actualizado '+agoTxt(Date.now()-new Date(last));const dt=document.getElementById('newsDot');if(dt)dt.classList.toggle('off',seen===last);
+  const box=document.getElementById('newsList');if(!box)return;box.textContent='';
+  NEWS.forEach((n,i)=>{const a=document.createElement('article');a.className='nw';a.style.setProperty('--c',n.c);const h=document.createElement('h3');h.textContent=n.h;if(!seen||new Date(n.t)>new Date(seen)){const b=document.createElement('span');b.className='new';b.textContent='NUEVO';h.appendChild(b)}
+    const p=document.createElement('p');p.className='when';const it=document.createElement('i');it.textContent=agoTxt(Date.now()-new Date(n.t));p.append('Añadido ',it,' · '+whenTxt(n.t));const ul=document.createElement('ul');n.l.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});a.append(h,p,ul);box.appendChild(a)})}
+document.getElementById('newsBtn').addEventListener('click',()=>{renderNews();try{localStorage.setItem('f11-news',NEWS[0].t)}catch(e){}setTimeout(()=>{const dt=document.getElementById('newsDot');if(dt)dt.classList.add('off')},50)});
+renderNews();setInterval(()=>{const w=document.getElementById('newsWhen');if(w&&NEWS[0])w.textContent='· actualizado '+agoTxt(Date.now()-new Date(NEWS[0].t))},30000);
 /* ---------- loop ---------- */
 let last=performance.now(),T=0;
 const REC=[];let recT=0,recAcc=0;const DTS=['bici','croq','somb','rec'];
