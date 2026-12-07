@@ -51,7 +51,10 @@ h1 span{color:var(--lime)}
 #bShoot{width:112px;height:112px;right:0;bottom:28px;background:#e0262f;font-size:22px}
 #bPass{width:92px;height:92px;right:122px;bottom:0;background:#1f5fff;font-size:18px}
 #bSwitch{width:84px;height:84px;right:118px;bottom:104px;background:#0f8a5f;font-size:15px}
-#ment{position:absolute;right:62px;top:12px;height:40px;padding:0 12px;border-radius:20px;border:0;background:rgba(8,12,20,.7);color:#fff;font:800 13px "Saira Condensed",sans-serif;letter-spacing:.5px;pointer-events:auto}#ment[data-m="1"]{background:#e0262f}#ment[data-m="-1"]{background:#1f5fff}
+#ment{position:absolute;right:114px;top:12px;height:40px;padding:0 12px;border-radius:20px;border:0;background:rgba(8,12,20,.7);color:#fff;font:800 13px "Saira Condensed",sans-serif;letter-spacing:.5px;pointer-events:auto}#ment[data-m="1"]{background:#e0262f}#ment[data-m="-1"]{background:#1f5fff}
+#pauseB{position:absolute;right:62px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(8,12,20,.6);pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:5px;padding:0}#pauseB i{display:block;width:5px;height:16px;border-radius:2px;background:#fff}#pauseB:active{transform:scale(.92)}
+@media (max-width:560px){#ment{top:60px;right:76px;height:34px;font-size:12px}}
+#pauseOv .card{min-width:260px;text-align:center}#pauseOv h2{font:900 46px "Saira Condensed",sans-serif;letter-spacing:2px;margin:0 0 4px;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.5)}#pauseOv .pScore{font:800 22px "Saira Condensed",sans-serif;color:#cfe0ff;margin-bottom:14px}#pauseOv .pBtns{display:flex;flex-direction:column;gap:10px;align-items:stretch}#pauseOv .pBtns button{font-size:20px;padding:12px 18px}#pauseOv .warn{font-size:13px;color:#ffcf6a;margin:10px 0 0;min-height:16px}#pauseOv.hide .card{transform:scale(.92)}#pauseOv .card{transition:transform .25s}
 #mute{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.4);pointer-events:auto;display:grid;place-items:center}
 .pad .pb{border:2px solid rgba(255,255,255,.55)!important;box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 2px 10px rgba(255,255,255,.28)!important;text-shadow:0 1px 3px rgba(0,0,0,.55);transition:transform .08s,opacity .2s}
 .pad #bShoot{background:radial-gradient(circle at 35% 30%,rgba(255,105,105,.85),rgba(200,20,35,.7))}
@@ -295,6 +298,7 @@ h1 span{color:var(--lime)}
     <button class="pb" id="bPass">PASE</button>
     <button class="pb" id="bShoot">TIRO</button>
   </div>
+  <button id="pauseB" aria-label="Pausa"><i></i><i></i></button>
   <button id="mute" aria-label="Silenciar sonido"></button>
   <button id="ment" aria-label="Mentalidad del equipo">EQUILIBRADO</button>
 </div>
@@ -426,6 +430,14 @@ h1 span{color:var(--lime)}
 </div></div>
 <div id="rot"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#c6ff3d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2" transform="rotate(-90 12 12)"/><path d="M4 4a9 9 0 0 1 9-1M13 1l1 2-2 1"/></svg><p>Gira el móvil para jugar en horizontal</p><button class="btn2" id="rotGo">Jugar en vertical igualmente</button></div>
 
+<div class="ov hide" id="pauseOv" role="dialog" aria-label="Pausa">
+  <div class="card">
+    <h2>PAUSA</h2>
+    <div class="pScore" id="pScore"></div>
+    <div class="pBtns"><button class="btn" id="pCont">CONTINUAR</button><button class="btn2" id="pRest">REINICIAR PARTIDO</button><button class="btn2" id="pExit">SALIR AL MENÚ</button></div>
+    <p class="sub warn" id="pWarn"></p>
+  </div>
+</div>
 <div class="ov hide" id="over">
   <div class="card">
     <p class="sub" style="margin:0" id="fTitle">Final del partido</p>
@@ -1866,6 +1878,7 @@ function drawBenches(){const nx=nearX(),sx=nx?-nx:(nearSide()===0?1:-1);for(cons
     for(const zz of [z0,z1]){q=quad([xa,0,zz],[xb,0,zz],[xb,1.95,zz],[xa,1.95,zz]);if(q){cx.fillStyle='rgba(190,215,240,0.22)';cx.fill()}}}}
 /* ---------- novedades ---------- */
 const NEWS=[
+ {t:'2026-12-08T01:40:00+01:00',h:'Botón de pausa',c:'#7fd3ff',l:['Nuevo botón de pausa arriba a la derecha durante el partido (también con Esc o la tecla P)','Desde la pausa puedes seguir, reiniciar el partido o salir al menú','El juego se pausa solo si cambias de pestaña o de app','Arreglado: tras poner el nombre del equipo, el teclado ya controla el partido al momento']},
  {t:'2026-12-08T01:20:00+01:00',h:'¡Campeones! Ceremonia del trofeo',c:'#ffd23f',l:['Al ganar la final de la Copa o la Liga en el modo Carrera, tu equipo se reúne en el campo','El capitán levanta el trofeo y los compañeros saltan con los brazos en alto','Fuegos artificiales, cañones de confeti y lluvia de papelitos','La afición ruge, aplaude, canta y suenan las bocinas, y el narrador lo celebra','Pantalla de resultados dorada con ¡CAMPEONES! (toca la pantalla para saltar la ceremonia)']},
  {t:'2026-12-08T00:45:00+01:00',h:'Red de verdad y mejores gráficos',c:'#3fa2ff',l:['La red es una malla elástica: se estira donde entra el balón, ondula y lo frena sin devolverlo','Las redes laterales y el suelo de la red también reaccionan','La red se mueve también en las repeticiones y con lluvia o nieve tiembla un poco','Torres de focos en el estadio y destellos de noche','Césped gastado en las áreas y el centro, y luz de los focos sobre el campo','Balón con más volumen, brillo y sombra que se aleja cuando sube']},
  {t:'2026-12-08T00:15:00+01:00',h:'Pantalla de inicio y jugadores únicos',c:'#c6ff3d',l:['Nueva pantalla de inicio animada con focos y balón','Menú más pulido: animaciones de entrada y botones que reaccionan','Cada jugador tiene su altura y su complexión: altos, bajos, delgados y fuertes','Dorsales con contorno que se leen desde más lejos']},
@@ -1915,10 +1928,10 @@ function frame(now){
   const rdt=(now-last)/1000,dt=Math.min(0.033,rdt);last=now;T+=dt;
   const tvNow=W>H;if(tvNow!==TV){TV=tvNow;zoom=zoomT=ZMIN}
   if(!LOWQ&&game&&game.state!=='menu'){fpsAcc+=rdt;fpsN++;if(fpsN>=90){if(fpsAcc/fpsN>0.026){LOWQ=true;resize()}fpsAcc=0;fpsN=0}}
-  NETB.t+=dt;crowdTick(dt);
-  if(game&&(game.state==='play'||game.state==='goal'||game.state==='kickoff'))recFrame(dt);
-  if(game){if(NET.role==='guest'||NET.role==='spec')guestFrame(dt);else{if(NET.role==='host')hostRead();if(NET.vs?(named&&NET.gReady):$('nameOv').classList.contains('hide'))update(dt);else if(banner.t>0)banner.t-=dt;if(NET.role==='host')hostSend()}}
-  netStep(dt);
+  NETB.t+=dt;if(!PAUSE)crowdTick(dt);
+  if(!PAUSE&&game&&(game.state==='play'||game.state==='goal'||game.state==='kickoff'))recFrame(dt);
+  if(game){if(NET.role==='guest'||NET.role==='spec')guestFrame(dt);else{if(NET.role==='host')hostRead();if(PAUSE){}else if(NET.vs?(named&&NET.gReady):$('nameOv').classList.contains('hide'))update(dt);else if(banner.t>0)banner.t-=dt;if(NET.role==='host')hostSend()}}
+  if(!PAUSE)netStep(dt);
   // camera follows ball
   if(game&&game.state==='replay'&&RP.on)replayCam();else if(game&&game.state==='trophy')trophyCam();else if(game)droneCam(dt);
   if(game)officialsStep(dt);grassFor();juiceStart(dt);FLIPON=false;drawStadium(T);drawVolcanoSky(dt);drawPitch();if(game&&!LOWQ)drawBenches();FLIPON=true;
@@ -2357,7 +2370,7 @@ function buildPicker(){const box=$('formPick');box.textContent='';for(const k of
 buildPicker();
 function askName(){if(named)return;const inp2=$('teamName');let saved='';try{saved=localStorage.getItem('f11-team')||''}catch(e){}inp2.value=saved||'';inp2.placeholder=DEFN[MY];
   $('nameSub').textContent='Juegas con '+(MY===0?'la camiseta azul':'la camiseta roja')+'. Así saldrá en el marcador.';$('nameOv').classList.remove('hide');setTimeout(()=>{try{inp2.focus()}catch(e){}},50)}
-$('nameForm').addEventListener('submit',e=>{e.preventDefault();const n=cleanName($('teamName').value,DEFN[MY]);try{localStorage.setItem('f11-team',n)}catch(_){}TEAMS[MY].name=n;named=true;NET.myName=n;try{localStorage.setItem('f11-form',myForm)}catch(_){}
+$('nameForm').addEventListener('submit',e=>{e.preventDefault();try{document.activeElement&&document.activeElement.blur()}catch(_){}const n=cleanName($('teamName').value,DEFN[MY]);try{localStorage.setItem('f11-team',n)}catch(_){}TEAMS[MY].name=n;named=true;NET.myName=n;try{localStorage.setItem('f11-form',myForm)}catch(_){}
   if(NET.role!=='guest'){setFormation(MY,myForm);if(game.state==='kickoff')kickoffSetup(game.kickTeam)}
   $('nameOv').classList.add('hide');say(n,'Sale con '+myForm+(NET.vs?'':' · '+TEAMS[1].name+' con '+TEAMS[1].form),2)});
 /* ---------- goal chat (online) ---------- */
@@ -2407,6 +2420,19 @@ async function joinGame(code){
   netMsg('Conectando con la partida '+code+'…');$('cancelBtn').hidden=false;
   setTimeout(()=>{if(NET.role==='guest'&&NET.snapV<0)netMsg('No hay nadie con el código '+code+' (o aún no ha empezado).')},7000);
 }
+var PAUSE=false;
+function canPause(){return game&&['play','kickoff','goal','dead','setpiece','half','replay'].includes(game.state)&&$('over').classList.contains('hide')}
+function pauseOpen(){if(!canPause())return;audio();const on=NET.vs;PAUSE=!on;for(const k in inp.keys)inp.keys[k]=false;
+  $('pScore').textContent=TEAMS[0].name+' '+game.score[0]+' - '+game.score[1]+' '+TEAMS[1].name;
+  $('pRest').hidden=on;$('pWarn').textContent=on?'Partido online: el juego sigue corriendo.':game.mode==='car'?'Si sales, el partido no cuenta.':game.tour?'Si sales, la Copa se queda donde estaba.':'';
+  $('pauseOv').classList.remove('hide');if(MG&&PAUSE)MG.gain.value=0;try{speechSynthesis.cancel()}catch(e){}}
+function pauseClose(){PAUSE=false;$('pauseOv').classList.add('hide');if(MG)MG.gain.value=muted?0:1;last=performance.now()}
+$('pauseB').addEventListener('click',e=>{e.stopPropagation();pauseOpen()});
+$('pCont').addEventListener('click',pauseClose);
+$('pRest').addEventListener('click',()=>{pauseClose();if(NET.vs)return;start(game.mode?'mode':'again')});
+$('pExit').addEventListener('click',()=>{pauseClose();leaveNet();game.state='menu';$('menu').classList.remove('hide');go(game.tour?'vTour':game.mode==='car'?'vCar':game.mode==='ev'?'vEvent':'vHome');TEAMS[1].name=DEFN[1]});
+addEventListener('keydown',e=>{if(e.repeat||e.target&&e.target.tagName==='INPUT')return;if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(!$('pauseOv').classList.contains('hide'))pauseClose();else pauseOpen()}});
+addEventListener('blur',()=>{if(!NET.vs&&canPause()&&$('pauseOv').classList.contains('hide'))pauseOpen()});
 function leaveNet(){
   if(NET.r){try{NET.r.leave()}catch(e){}}if(NET.room)NET.room.presence({open:null}).catch(()=>{});
   NET.r=null;NET.role='off';NET.vs=false;NET.oEq=null;NET.oEqK=null;NET.gin=null;NET.guestPeer=null;MY=0;FLIP=false;$('cancelBtn').hidden=true;
