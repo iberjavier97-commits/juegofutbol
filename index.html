@@ -1224,7 +1224,7 @@ function updateBall(dt){
         else if(inside&&game.state==='play'){goal(gz>0?0:1);return}
       }
       // net catch
-      if(game.state==='goal'&&Math.abs(b.z)>PL){const dmax=netDepth(b.y)-0.15;if(Math.abs(b.z)>PL+dmax){if(!b.netT){b.netT=1;netHit(Math.sign(b.z),b.x,b.y,Math.hypot(b.vx,b.vz,b.vy))}b.z=Math.sign(b.z)*(PL+dmax);b.vz*=-0.12;b.vx*=0.5}if(Math.abs(b.x)>GW2-0.1){b.x=Math.sign(b.x)*(GW2-0.1);b.vx*=-0.2}if(b.y>GH-0.1){b.y=GH-0.1;b.vy=-Math.abs(b.vy)*0.2}}
+      if(game.state==='goal'&&Math.abs(b.z)>PL){const dmax=netDepth(Math.min(b.y,GH))+0.85;if(Math.abs(b.z)>PL+dmax){b.z=Math.sign(b.z)*(PL+dmax);b.vz*=-0.1;b.vx*=0.5}if(Math.abs(b.x)>GW2+0.45){b.x=Math.sign(b.x)*(GW2+0.45);b.vx*=-0.1}if(b.y>GH+0.4){b.y=GH+0.4;b.vy=-Math.abs(b.vy)*0.1}}
     }
   }
   b.spin+=Math.hypot(b.vx,b.vz)*dt*2;b.shotT=(b.shotT||0)+dt;if(game.state!=='goal')b.netT=0;
@@ -1425,8 +1425,13 @@ function drawStadium(T){
       const q=quad(a,b,c,d);if(!q)continue;cx.fillStyle=STHc().s[k%2];cx.fill()}}
   // crowd
   for(let ci=0;ci<crowdDots.length;ci+=LOWQ?3:1){const c=crowdDots[ci];if(game&&game.state==='replay'?c.side===(RP.gz>0?2:3):SPC.on&&SPC.ctl?false:TV?c.side===nearSide():c.side===3)continue;const pt=standPt(c.side,c.u,c.v);if(!NC()&&c.side<2&&pt[2]<CAM.z+2)continue;const p=P(...pt);if(p.zc<1)continue;if(p.X<-20||p.X>W+20||p.Y<-30||p.Y>H+30)continue;const s=Math.max(2,p.s*0.75);const jump=Math.max(0,Math.sin(T*6+c.ph))*(crowd&&crowd.g.gain.value>0.1?p.s*0.5:p.s*0.05);cx.drawImage(crowdSpr(c.c,ci%7%4),p.X-s/2,p.Y-s*1.5-jump,s,s*1.5);if(WX.tod==='noche'&&!LOWQ&&(ci*37+Math.floor(T*9)*101)%1900===0){cx.fillStyle='#fff';cx.beginPath();cx.arc(p.X,p.Y-s-jump,s*0.45,0,6.29);cx.fill()}}
+  // floodlight towers
+  if(!LOWQ)for(const l of [[-PW-22,30,-PL-10],[PW+22,30,-PL-10],[-PW-22,30,PL+10],[PW+22,30,PL+10]]){const top=P(...l),bot=P(l[0],0,l[2]);if(top.zc<1||bot.zc<1)continue;if(TV&&!(SPC.on)&&Math.sign(l[0])===(nearSide()===1?1:-1)&&false)continue;
+    cx.strokeStyle='rgba(40,48,60,0.9)';cx.lineWidth=Math.max(1.5,top.s*0.9);cx.beginPath();cx.moveTo(bot.X,bot.Y);cx.lineTo(top.X,top.Y);cx.stroke();
+    const w=Math.max(6,top.s*6),h=Math.max(4,top.s*3.4);cx.fillStyle='#2a3240';cx.fillRect(top.X-w/2,top.Y-h,w,h);const on=WX.tod!=='dia';cx.fillStyle=on?'#fffbe6':'#9aa6b6';
+    for(let r=0;r<3;r++)for(let c=0;c<5;c++)cx.fillRect(top.X-w/2+w*(0.06+c*0.19),top.Y-h+h*(0.1+r*0.3),w*0.14,h*0.22)}
   // floodlight glow
-  const FL=WX.tod==='noche'?1:WX.tod==='tarde'?0.55:0.12;cx.globalAlpha=FL;[[-PW-22,30,-PL-10],[PW+22,30,-PL-10],[-PW-22,30,PL+10],[PW+22,30,PL+10]].forEach(l=>{const p=P(...l);if(p.zc<1)return;const r=Math.max(20,p.s*14);const gg=cx.createRadialGradient(p.X,p.Y,0,p.X,p.Y,r);gg.addColorStop(0,'rgba(255,255,240,0.9)');gg.addColorStop(0.15,'rgba(255,255,230,0.35)');gg.addColorStop(1,'rgba(255,255,230,0)');cx.fillStyle=gg;cx.fillRect(p.X-r,p.Y-r,r*2,r*2)});cx.globalAlpha=1;
+  const FL=WX.tod==='noche'?1:WX.tod==='tarde'?0.55:0.12;cx.globalAlpha=FL;[[-PW-22,30,-PL-10],[PW+22,30,-PL-10],[-PW-22,30,PL+10],[PW+22,30,PL+10]].forEach(l=>{const p=P(...l);if(p.zc<1)return;const r=Math.max(20,p.s*14);const gg=cx.createRadialGradient(p.X,p.Y,0,p.X,p.Y,r);gg.addColorStop(0,'rgba(255,255,240,0.9)');gg.addColorStop(0.15,'rgba(255,255,230,0.35)');gg.addColorStop(1,'rgba(255,255,230,0)');cx.fillStyle=gg;cx.fillRect(p.X-r,p.Y-r,r*2,r*2);if(WX.tod==='noche'&&!LOWQ){cx.globalCompositeOperation='lighter';cx.fillStyle='rgba(255,250,220,0.10)';cx.fillRect(p.X-r*1.6,p.Y-1.5,r*3.2,3);cx.fillRect(p.X-1,p.Y-r*0.7,2,r*1.4);cx.globalCompositeOperation='source-over'}});cx.globalAlpha=1;
 }
 let GRASS=['#2f9a47','#35a64e'];
 function grassFor(){let a='#2f9a47',b='#35a64e';if(WX.tod==='dia'){a='#3aa851';b='#45b65c'}else if(WX.tod==='tarde'){a='#3a9446';b='#42a04d'}
@@ -1451,6 +1456,12 @@ function drawPitch(){
   const n=14,len=2*PL/n;
   for(let i=0;i<n;i++){let z0=-PL+i*len,z1=z0+len;if(!NC()&&z1<CAM.z+1.2)continue;z0=clipZ(z0);q=quad([-PW,0,z0],[PW,0,z0],[PW,0,z1],[-PW,0,z1]);if(q){cx.fillStyle=GRASS[i%2];cx.fill()}}
   if(!LOWQ){const nb=8,bw=PW*2/nb;for(let j=0;j<nb;j+=2){const x0=-PW+j*bw;const q2=quad([x0,0.002,-PL],[x0+bw,0.002,-PL],[x0+bw,0.002,PL],[x0,0.002,PL]);if(q2){cx.fillStyle='rgba(255,255,255,0.035)';cx.fill()}}}
+  if(!LOWQ){const blob=(x,z,rx,rz,c0,c1,op)=>{const c=P(x,0,z);if(c.zc<1.5)return;const a=P(x+rx,0,z),b=P(x,0,z+rz),RX=Math.hypot(a.X-c.X,a.Y-c.Y),RY=Math.hypot(b.X-c.X,b.Y-c.Y);if(RX<2||RY<1||RX>W*3)return;
+      cx.save();cx.translate(c.X,c.Y);cx.scale(1,RY/RX);const g=cx.createRadialGradient(0,0,0,0,0,RX);g.addColorStop(0,c0);g.addColorStop(1,c1);if(op)cx.globalCompositeOperation=op;cx.fillStyle=g;cx.beginPath();cx.arc(0,0,RX,0,6.2832);cx.fill();cx.restore()};
+    const wr=WX.wx==='nieve'?'rgba(120,110,95,0.10)':'rgba(150,120,70,0.20)';
+    for(const sg of [1,-1]){blob(0,sg*(PL-3),5.5,2.6,wr,'rgba(150,120,70,0)');blob(0,sg*(PL-11),1.8,1.8,wr,'rgba(150,120,70,0)');blob(0,sg*(PL-0.8),2.6,1.2,'rgba(140,110,60,0.18)','rgba(140,110,60,0)')}
+    blob(0,0,3.2,3.2,'rgba(150,120,70,0.14)','rgba(150,120,70,0)');
+    const LP=WX.tod==='noche'?0.08:WX.tod==='tarde'?0.04:0;if(LP)for(const [x,z] of [[-PW*0.55,-PL*0.55],[PW*0.55,-PL*0.55],[-PW*0.55,PL*0.55],[PW*0.55,PL*0.55]])blob(x,z,PW*0.75,PL*0.42,'rgba(255,250,220,'+LP+')','rgba(255,250,220,0)','lighter')}
   // ad boards
   for(let i=0;i<12;i++){const z0=-PL+i*(2*PL/12),z1=z0+2*PL/12;for(const sx of [-1,1]){if(!NC()&&z1<CAM.z+1.2)continue;q=quad([sx*(PW+3),0,clipZ(z0)],[sx*(PW+3),0,z1],[sx*(PW+3),1,z1],[sx*(PW+3),1,clipZ(z0)]);if(q){cx.fillStyle=STHc().ad(i+(sx>0?6:0),T);cx.fill()}}}
   // lines
@@ -1473,30 +1484,62 @@ const NETB={s:0,x:0,y:0,t:9,a:0};
 function netHit(sgn,x,y,sp){NETB.s=sgn;NETB.x=x;NETB.y=y;NETB.t=0;NETB.a=clamp(sp/18,0.35,1.2);noise(0.35,3200,0.09,0.7,'highpass')}
 const ND0=2.1,NR=1.15,NBY=GH*0.9; // depth at the ground, roof depth, height where roof meets back
 function netDepth(y){return y>=NBY?NR:ND0-(ND0-NR)*(y/NBY)}
-function drawGoal(s){
-  const gz=s*PL,t=NETB.t,on=NETB.s===s&&t<2.2,env=on?NETB.a*Math.exp(-t*2.6)*(0.55+0.45*Math.cos(t*13)):0;
-  // surface of roof+back as a profile: v in [0,1] from crossbar to back-bottom
+/* ---------- red: malla de muelles con colisión real ---------- */
+const NETS={};
+function mkGrid(nu,nv,rest,pin,outC){const n=nu*nv,g={nu,nv,R:new Float32Array(n*3),N:new Float32Array(n*3),U:new Float32Array(n*3),V:new Float32Array(n*3),P:new Uint8Array(n),E:0};
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const k=j*nu+i,r=rest(i/(nu-1),j/(nv-1));g.R.set(r,k*3);g.P[k]=pin(i,j,nu,nv)?1:0}
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const k=j*nu+i,a=j*nu+Math.min(nu-1,i+1),b=j*nu+Math.max(0,i-1),c=Math.min(nv-1,j+1)*nu+i,d=Math.max(0,j-1)*nu+i,R=g.R;
+    const tu=[R[a*3]-R[b*3],R[a*3+1]-R[b*3+1],R[a*3+2]-R[b*3+2]],tv=[R[c*3]-R[d*3],R[c*3+1]-R[d*3+1],R[c*3+2]-R[d*3+2]];let nx=tu[1]*tv[2]-tu[2]*tv[1],ny=tu[2]*tv[0]-tu[0]*tv[2],nz=tu[0]*tv[1]-tu[1]*tv[0];
+    const o=outC(R[k*3],R[k*3+1],R[k*3+2]);if(nx*o[0]+ny*o[1]+nz*o[2]<0){nx=-nx;ny=-ny;nz=-nz}const l=Math.hypot(nx,ny,nz)||1;g.N.set([nx/l,ny/l,nz/l],k*3)}
+  return g}
+function netFor(s){if(NETS[s])return NETS[s];const gz=s*PL;
   const prof=v=>{if(v<0.3){const u=v/0.3;return [GH+(NBY-GH)*u,NR*u]}const u=(v-0.3)/0.7;return [NBY*(1-u),NR+(ND0-NR)*u]};
-  const pt=(x,v,side)=>{const [y,d]=prof(v);let dz=d;if(env){const dd=((x-NETB.x)**2+(y-NETB.y)**2);dz+=env*1.15*Math.exp(-dd/1.4)}return [x,y,gz+s*dz]};
-  const sidePt=(sx,y,f)=>{const d=netDepth(y)*f;let dz=d;return [sx*GW2,y,gz+s*dz]};
-  const poly=(pts,col,w)=>{const pr=pts.map(q=>P(...q));if(pr.some(q=>q.zc<0.8))return;cx.strokeStyle=col;cx.lineWidth=Math.max(0.7,pr[0].s*w);cx.beginPath();cx.moveTo(pr[0].X,pr[0].Y);for(let i=1;i<pr.length;i++)cx.lineTo(pr[i].X,pr[i].Y);cx.stroke()};
+  const ctr=[0,0.9,gz+s*0.55],out=(x,y,z)=>[x-ctr[0],y-ctr[1],z-ctr[2]];
+  const main=mkGrid(25,15,(u,v)=>{const [y,d]=prof(v);return [-GW2+u*2*GW2,y,gz+s*d]},(i,j,nu,nv)=>i===0||i===nu-1||j===0?1:j===nv-1?2:0,out);
+  const side=[-1,1].map(sx=>mkGrid(8,9,(f,w)=>{const y=w*GH,yy=Math.min(y,GH-(GH-NBY)*f);return [sx*GW2,yy,gz+s*netDepth(yy)*f]},(i,j,nu,nv)=>i===0||i===nu-1||j===nv-1?1:j===0?2:0,(x,y,z)=>[sx,0,0]));
+  return NETS[s]={s,main,side}}
+function gridStep(g,h){const {nu,nv,U,V,P}=g,K0=28,K1=900,C=5.5;let E=0;
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const k=j*nu+i;if(P[k]===1)continue;const a=i<nu-1?k+1:k,b=i>0?k-1:k,c=j<nv-1?k+nu:k-nu,d=j>0?k-nu:k+nu;
+    for(let q=0;q<3;q++){const u=U[k*3+q],lap=U[a*3+q]+U[b*3+q]+U[c*3+q]+U[d*3+q]-4*u;V[k*3+q]+=(K1*lap*0.25-K0*u-C*V[k*3+q])*h}}
+  for(let k=0;k<nu*nv;k++){if(P[k]===1)continue;if(P[k]===2){V[k*3+1]=0;U[k*3+1]=0;V[k*3]*=0.97;V[k*3+2]*=0.97}for(let q=0;q<3;q++){U[k*3+q]+=V[k*3+q]*h;E+=V[k*3+q]*V[k*3+q]}}g.E=E}
+function gridBall(g,bx,by,bz,bv,dt,live){const {nu,nv,R,N,U,V,P}=g,RB=0.11;let fx=0,fy=0,fz=0,hit=0;
+  for(let k=0;k<nu*nv;k++){if(P[k]===1)continue;const px=R[k*3]+U[k*3],py=R[k*3+1]+U[k*3+1],pz=R[k*3+2]+U[k*3+2],nx=N[k*3],ny=N[k*3+1],nz=N[k*3+2];
+    const dx=bx-px,dy=by-py,dz=bz-pz,pen=dx*nx+dy*ny+dz*nz+RB;if(pen<=0||pen>1.4)continue;const lx=dx-nx*(pen-RB),ly=dy-ny*(pen-RB),lz=dz-nz*(pen-RB),l2=lx*lx+ly*ly+lz*lz;if(l2>0.5)continue;
+    const w=Math.exp(-l2/0.09);U[k*3]+=nx*pen*w;U[k*3+1]+=ny*pen*w;U[k*3+2]+=nz*pen*w;const vn=bv[0]*nx+bv[1]*ny+bv[2]*nz;if(vn>0){V[k*3]=V[k*3]*(1-w)+nx*vn*w;V[k*3+1]=V[k*3+1]*(1-w)+ny*vn*w;V[k*3+2]=V[k*3+2]*(1-w)+nz*vn*w}
+    fx-=nx*pen*w;fy-=ny*pen*w;fz-=nz*pen*w;hit+=w}
+  if(hit>0&&live){const l=Math.hypot(fx,fy,fz)||1,ux=-fx/l,uy=-fy/l,uz=-fz/l,vn=bv[0]*ux+bv[1]*uy+bv[2]*uz,pen=l/Math.max(0.3,hit);
+    // dead net: it soaks up outward speed and only nudges the ball back a little
+    if(vn>0){const dv=Math.min(vn,(950*pen+vn*12*Math.min(2,hit))*dt);bv[0]-=ux*dv;bv[1]-=uy*dv;bv[2]-=uz*dv}else if(vn>-1.2){const dv=Math.min(1.2+vn,6*pen*dt);bv[0]-=ux*dv;bv[1]-=uy*dv;bv[2]-=uz*dv}
+    const tv=Math.exp(-dt*2.5*Math.min(2,hit));bv[0]=(bv[0]-ux*(bv[0]*ux+bv[1]*uy+bv[2]*uz))*tv+ux*(bv[0]*ux+bv[1]*uy+bv[2]*uz);bv[2]=(bv[2]-uz*(bv[0]*ux+bv[1]*uy+bv[2]*uz))*tv+uz*(bv[0]*ux+bv[1]*uy+bv[2]*uz)}
+  return hit}
+function netStep(dt){if(!game)return;const b=ball,live=NET.role!=='guest'&&NET.role!=='spec'&&game.state!=='replay';
+  for(const s of [1,-1]){const n=netFor(s),gz=s*PL;const inside=b.z*s>PL-0.3&&b.z*s<PL+ND0+1&&Math.abs(b.x)<GW2+0.4&&b.y<GH+0.5;
+    const quiet=n.main.E<1e-5&&n.side[0].E<1e-5&&n.side[1].E<1e-5;if(quiet&&!inside)continue;
+    const sub=3,h=dt/sub;for(let st=0;st<sub;st++){if(inside){const bv=[b.vx,b.vy,b.vz];let hit=gridBall(n.main,b.x,b.y,b.z,bv,h,live);for(const g of n.side)hit+=gridBall(g,b.x,b.y,b.z,bv,h,live);
+        if(hit>0.2){if(live){b.vx=bv[0];b.vy=bv[1];b.vz=bv[2]}const sp=Math.hypot(b.vx,b.vy,b.vz);if(!n.snd&&sp>3){n.snd=1;netHit(s,b.x,b.y,sp)}}else if(b.z*s<PL)n.snd=0}
+      gridStep(n.main,h);gridStep(n.side[0],h);gridStep(n.side[1],h)}
+    if(WX.wx!=='sol'&&!LOWQ){const g=n.main,k=Math.floor(Math.random()*g.nu*g.nv);if(!g.P[k])g.V[k*3+2]+=(Math.random()-0.5)*0.4*s}}}
+function gridPt(g,i,j){const k=j*g.nu+i;return [g.R[k*3]+g.U[k*3],g.R[k*3+1]+g.U[k*3+1],g.R[k*3+2]+g.U[k*3+2]]}
+function drawGoal(s){
+  const gz=s*PL,n=netFor(s),M=n.main;
+  const poly=(pts,col,w)=>{const pr=pts.map(q=>P(...q));if(pr.some(q=>q.zc<0.8))return;cx.strokeStyle=col;cx.lineWidth=Math.max(0.6,pr[0].s*w);cx.beginPath();cx.moveTo(pr[0].X,pr[0].Y);for(let i=1;i<pr.length;i++)cx.lineTo(pr[i].X,pr[i].Y);cx.stroke()};
   const fillQ=(a,b,c,d,col)=>{const q=quad(a,b,c,d);if(q){cx.fillStyle=col;cx.fill()}};
-  // shadow of the frame on the grass
+  // shadow of the frame and net on the grass
   fillQ([-GW2-0.1,0.01,gz],[GW2+0.1,0.01,gz],[GW2+0.1,0.01,gz+s*ND0],[-GW2-0.1,0.01,gz+s*ND0],'rgba(0,20,0,0.22)');
-  // translucent net panels for depth (back, roof, sides)
-  const NV=8,NU=16;
-  for(let j=0;j<NV;j++){const v0=j/NV,v1=(j+1)/NV;for(let i=0;i<4;i++){const x0=-GW2+i*GW2/2,x1=x0+GW2/2;fillQ(pt(x0,v0),pt(x1,v0),pt(x1,v1),pt(x0,v1),j<3?'rgba(235,240,255,0.05)':'rgba(235,240,255,0.07)')}}
-  for(const sx of [-1,1])fillQ([sx*GW2,0,gz],[sx*GW2,GH,gz],[sx*GW2,NBY,gz+s*NR],[sx*GW2,0,gz+s*ND0],'rgba(235,240,255,0.05)');
+  {const g0=P(0,0.01,gz+s*ND0*0.5);if(g0.zc>1&&!LOWQ){const rr=g0.s*2.4,gg=cx.createRadialGradient(g0.X,g0.Y,0,g0.X,g0.Y,rr);gg.addColorStop(0,'rgba(0,15,0,0.18)');gg.addColorStop(1,'rgba(0,15,0,0)');cx.fillStyle=gg;cx.fillRect(g0.X-rr,g0.Y-rr,rr*2,rr*2)}}
+  // translucent panels (coarse) so the net reads as a surface; brighter where it is stretched
+  const st=2;for(let j=0;j<M.nv-1;j+=st)for(let i=0;i<M.nu-1;i+=st){const i1=Math.min(M.nu-1,i+st),j1=Math.min(M.nv-1,j+st),k=(j+1)*M.nu+i+1,dd=Math.hypot(M.U[k*3],M.U[k*3+1],M.U[k*3+2]);
+    fillQ(gridPt(M,i,j),gridPt(M,i1,j),gridPt(M,i1,j1),gridPt(M,i,j1),'rgba(235,240,255,'+(0.05+Math.min(0.12,dd*0.12)).toFixed(3)+')')}
+  for(const g of n.side)fillQ(gridPt(g,0,0),gridPt(g,g.nu-1,0),gridPt(g,g.nu-1,g.nv-1),gridPt(g,0,g.nv-1),'rgba(235,240,255,0.05)');
   // support bars at the back
   const bar=(a,b,w)=>{const p=P(...a),q=P(...b);if(p.zc<0.8||q.zc<0.8)return;cx.strokeStyle='rgba(180,190,205,0.8)';cx.lineWidth=Math.max(1,(p.s+q.s)*w);cx.beginPath();cx.moveTo(p.X,p.Y);cx.lineTo(q.X,q.Y);cx.stroke()};
   for(const sx of [-1,1]){bar([sx*GW2,GH,gz],[sx*GW2,NBY,gz+s*NR],0.02);bar([sx*GW2,NBY,gz+s*NR],[sx*GW2,0,gz+s*ND0],0.02)}
   bar([-GW2,0,gz+s*ND0],[GW2,0,gz+s*ND0],0.02);
-  // mesh: lines across (constant v) and lines down (constant x)
-  const mesh='rgba(255,255,255,0.42)',meshD='rgba(255,255,255,0.28)';
-  for(let j=1;j<NV*2;j++){const v=j/(NV*2),L=[];for(let i=0;i<=NU;i++)L.push(pt(-GW2+i*2*GW2/NU,v));poly(L,j%2?meshD:mesh,0.012)}
-  for(let i=0;i<=NU*2;i++){const x=-GW2+i*GW2/NU,L=[];for(let j=0;j<=NV*2;j++)L.push(pt(x,j/(NV*2)));poly(L,i%2?meshD:mesh,0.012)}
-  for(const sx of [-1,1]){for(let j=1;j<10;j++){const y=j*GH/10,L=[[sx*GW2,y,gz],sidePt(sx,Math.min(y,NBY+0.0001),0.5),sidePt(sx,y,1)];if(y>NBY){L.pop();L.push([sx*GW2,NBY+(y-NBY)*0,gz+s*NR])}poly(L,meshD,0.011)}
-    for(let j=1;j<6;j++){const f=j/6,L=[];for(let k2=0;k2<=8;k2++){const y=k2/8*GH,yy=Math.min(y,GH-(GH-NBY)*f);L.push([sx*GW2,yy,gz+s*netDepth(yy)*f])}poly(L,meshD,0.011)}}
+  // mesh lines
+  const mesh='rgba(255,255,255,0.45)',meshD='rgba(255,255,255,0.3)',lw=LOWQ?0.016:0.011;
+  for(let j=1;j<M.nv-1;j++){const L=[];for(let i=0;i<M.nu;i++)L.push(gridPt(M,i,j));poly(L,j%2?meshD:mesh,lw)}
+  for(let i=1;i<M.nu-1;i++){const L=[];for(let j=0;j<M.nv;j++)L.push(gridPt(M,i,j));poly(L,i%2?meshD:mesh,lw)}
+  for(const g of n.side){for(let j=1;j<g.nv-1;j++){const L=[];for(let i=0;i<g.nu;i++)L.push(gridPt(g,i,j));poly(L,meshD,lw)}for(let i=1;i<g.nu-1;i++){const L=[];for(let j=0;j<g.nv;j++)L.push(gridPt(g,i,j));poly(L,meshD,lw)}}
   // frame: round posts with a highlight
   const post=(a,b)=>{const p=P(...a),q=P(...b);if(p.zc<0.8||q.zc<0.8)return;const w=Math.max(2,(p.s+q.s)*0.065);cx.lineCap='round';cx.strokeStyle='rgba(40,50,60,0.55)';cx.lineWidth=w+2;cx.beginPath();cx.moveTo(p.X,p.Y);cx.lineTo(q.X,q.Y);cx.stroke();
     cx.strokeStyle='#e9edf2';cx.lineWidth=w;cx.beginPath();cx.moveTo(p.X,p.Y);cx.lineTo(q.X,q.Y);cx.stroke();cx.strokeStyle='#ffffff';cx.lineWidth=Math.max(1,w*0.35);cx.beginPath();cx.moveTo(p.X-w*0.18,p.Y-w*0.1);cx.lineTo(q.X-w*0.18,q.Y-w*0.1);cx.stroke()};
@@ -1667,7 +1710,7 @@ function ballRoll(){const b=ball;if(BR.lx==null){BR.lx=b.x;BR.lz=b.z;BR.ly=b.y;r
   else BR.w=BR.w.map(x=>x*0.8)}
 function drawBall(T){ballRoll();
   const b=ball,sh=P(b.x,0,b.z);if(sh.zc<1)return;
-  const k=1/(1+b.y*0.3);cx.fillStyle='rgba(0,20,0,'+0.4*k+')';cx.beginPath();cx.ellipse(sh.X,sh.Y,sh.s*0.14,sh.s*0.06,0,0,6.28);cx.fill();
+  const k=1/(1+b.y*0.45),so=WX.tod==='noche'?0:b.y*0.35,sp2=P(b.x+so,0,b.z+so*0.6);if(sp2.zc>1){cx.fillStyle='rgba(0,20,0,'+(0.45*k).toFixed(3)+')';cx.beginPath();cx.ellipse(sp2.X,sp2.Y,sh.s*0.15*(1+b.y*0.12),sh.s*0.065*(1+b.y*0.12),0,0,6.28);cx.fill()}
   if(b.trail.length>2&&Math.hypot(b.vx,b.vz)>14){cx.lineCap='round';for(let i=1;i<b.trail.length;i++){const a=P(b.trail[i-1].x,b.trail[i-1].y,b.trail[i-1].z),c=P(b.trail[i].x,b.trail[i].y,b.trail[i].z);if(a.zc<1||c.zc<1)continue;cx.strokeStyle='rgba(255,255,255,'+(i/b.trail.length*0.5)+')';cx.lineWidth=Math.max(1,c.s*0.2*i/b.trail.length);cx.beginPath();cx.moveTo(a.X,a.Y);cx.lineTo(c.X,c.Y);cx.stroke()}}
   const p=P(b.x,b.y,b.z),r=Math.max(2,p.s*0.13);
   const bsk=PR.eq.ball,snow=WX.wx==='nieve'&&bsk==='ball-clasico',bc=snow?['#ff7a68','#a8121a','#2a0a0c']:ballCols(bsk);
@@ -1678,6 +1721,8 @@ function drawBall(T){ballRoll();
       const ox=(q[0]-c0[0])/R,oy=(q[1]-c0[1])/R,f=Math.max(0,Math.min(1,face));const X=p.X+ox*r,Y=p.Y-oy*r;const pr=r*0.27*(0.45+0.55*f);cx.beginPath();cx.ellipse(X,Y,pr,pr*(0.55+0.45*f),Math.atan2(-oy,ox)+1.5708,0,6.28);cx.fill()}
     if(bsk==='ball-dorado'){cx.fillStyle='rgba(255,255,255,0.55)';cx.beginPath();cx.ellipse(p.X-r*0.35,p.Y-r*0.4,r*0.32,r*0.18,-0.6,0,6.28);cx.fill()}
     cx.restore()}
+  if(r>3&&!LOWQ){const rg=cx.createRadialGradient(p.X-r*0.25,p.Y-r*0.3,r*0.55,p.X,p.Y,r*1.02);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,10,30,0.38)');cx.fillStyle=rg;cx.beginPath();cx.arc(p.X,p.Y,r,0,6.28);cx.fill();
+    cx.fillStyle='rgba(255,255,255,0.75)';cx.beginPath();cx.ellipse(p.X-r*0.38,p.Y-r*0.42,r*0.2,r*0.12,-0.7,0,6.28);cx.fill();cx.strokeStyle='rgba(0,0,0,0.35)';cx.lineWidth=Math.max(0.8,r*0.08);cx.beginPath();cx.arc(p.X,p.Y,r,0,6.28);cx.stroke()}
   // offscreen/ high ball marker
   if(b.y>3&&!b.owner){cx.strokeStyle='rgba(255,255,255,0.5)';cx.setLineDash([3,4]);cx.beginPath();cx.moveTo(p.X,p.Y);cx.lineTo(sh.X,sh.Y);cx.stroke();cx.setLineDash([])}
 }
@@ -1817,6 +1862,7 @@ function drawBenches(){const nx=nearX(),sx=nx?-nx:(nearSide()===0?1:-1);for(cons
     for(const zz of [z0,z1]){q=quad([xa,0,zz],[xb,0,zz],[xb,1.95,zz],[xa,1.95,zz]);if(q){cx.fillStyle='rgba(190,215,240,0.22)';cx.fill()}}}}
 /* ---------- novedades ---------- */
 const NEWS=[
+ {t:'2026-12-08T00:45:00+01:00',h:'Red de verdad y mejores gráficos',c:'#3fa2ff',l:['La red es una malla elástica: se estira donde entra el balón, ondula y lo frena sin devolverlo','Las redes laterales y el suelo de la red también reaccionan','La red se mueve también en las repeticiones y con lluvia o nieve tiembla un poco','Torres de focos en el estadio y destellos de noche','Césped gastado en las áreas y el centro, y luz de los focos sobre el campo','Balón con más volumen, brillo y sombra que se aleja cuando sube']},
  {t:'2026-12-08T00:15:00+01:00',h:'Pantalla de inicio y jugadores únicos',c:'#c6ff3d',l:['Nueva pantalla de inicio animada con focos y balón','Menú más pulido: animaciones de entrada y botones que reaccionan','Cada jugador tiene su altura y su complexión: altos, bajos, delgados y fuertes','Dorsales con contorno que se leen desde más lejos']},
  {t:'2026-12-07T23:59:00+01:00',h:'Modo Carrera y eventos de 1 minuto',c:'#c2306a',l:['Carrera: liga de 8 equipos a una vuelta, tabla de clasificación y temporadas','Ganas dinero de club por resultados y goles, y premio según tu puesto final','Mercado de fichajes: los fichajes mejoran la media de tu plantilla y a tus compañeros','Evento diario de 1 minuto con una regla especial que cambia cada día','Clasificación del evento con los jugadores que ves online']},
  {t:'2026-12-07T23:40:00+01:00',h:'Repetición en cámara lenta',c:'#9b5de5',l:['Tercera toma de cada gol: cámara lenta ×0,25 girando alrededor del balón','Repeticiones más suaves, sin saltos entre fotogramas']},
@@ -1867,6 +1913,7 @@ function frame(now){
   NETB.t+=dt;crowdTick(dt);
   if(game&&(game.state==='play'||game.state==='goal'||game.state==='kickoff'))recFrame(dt);
   if(game){if(NET.role==='guest'||NET.role==='spec')guestFrame(dt);else{if(NET.role==='host')hostRead();if(NET.vs?(named&&NET.gReady):$('nameOv').classList.contains('hide'))update(dt);else if(banner.t>0)banner.t-=dt;if(NET.role==='host')hostSend()}}
+  netStep(dt);
   // camera follows ball
   if(game&&game.state==='replay'&&RP.on)replayCam();else if(game)droneCam(dt);
   if(game)officialsStep(dt);grassFor();juiceStart(dt);FLIPON=false;drawStadium(T);drawVolcanoSky(dt);drawPitch();if(game&&!LOWQ)drawBenches();FLIPON=true;
