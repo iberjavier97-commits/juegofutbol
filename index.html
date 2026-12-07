@@ -105,7 +105,27 @@ h1 span{color:var(--lime)}
 .tile b{font:800 25px/1 "Saira Condensed",sans-serif;letter-spacing:.3px;position:relative}
 .tile span{font-size:13px;color:rgba(255,255,255,.8);position:relative}
 .t1{background:linear-gradient(150deg,#2d6bff,#1236a6)}.t2{background:linear-gradient(150deg,#e8b10c,#9a5a00)}.t2 svg{color:#fff6cf}
-.t3{background:linear-gradient(150deg,#14b86a,#0b5c3a)}.t5{background:linear-gradient(150deg,#c2306a,#5e0f3a)}.t6{background:linear-gradient(150deg,#ff7a1a,#a8380a)}
+.t3{background:linear-gradient(150deg,#14b86a,#0b5c3a)}
+#splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 120%,#1f7a3a 0%,#0d3a1e 35%,#060b14 75%);cursor:pointer;overflow:hidden;transition:opacity .5s,transform .5s}
+#splash.out{opacity:0;transform:scale(1.08);pointer-events:none}
+#splash::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-6%;height:38%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 60px,transparent 60px 120px);transform:perspective(300px) rotateX(55deg);pointer-events:none}
+.spLights i{position:absolute;top:-20%;width:40vw;height:140%;background:linear-gradient(180deg,rgba(255,255,230,.22),transparent 70%);filter:blur(8px);transform-origin:top center;animation:sweep 5s ease-in-out infinite alternate}
+.spLights i:first-child{left:5%;transform:rotate(-18deg)}.spLights i:last-child{right:5%;animation-delay:-2.5s;transform:rotate(18deg)}
+@keyframes sweep{0%{transform:rotate(-22deg);opacity:.6}100%{transform:rotate(12deg);opacity:1}}
+.spBall{width:84px;height:84px;animation:bounce 1.1s cubic-bezier(.3,0,.7,1) infinite alternate;position:relative;z-index:1}.spBall svg{width:100%;height:100%;animation:spin 2.2s linear infinite;filter:drop-shadow(0 18px 14px rgba(0,0,0,.5))}
+@keyframes bounce{0%{transform:translateY(-60px)}100%{transform:translateY(10px) scaleY(.94)}}@keyframes spin{to{transform:rotate(360deg)}}
+.spLogo{font:800 clamp(56px,12vw,120px)/.9 "Saira Condensed",sans-serif;letter-spacing:2px;color:#fff;position:relative;z-index:1;animation:pop .9s cubic-bezier(.2,1.6,.4,1) both .2s;text-shadow:0 6px 40px rgba(0,0,0,.7)}
+.spLogo span{color:var(--lime);display:inline-block;animation:glow 2s ease-in-out infinite alternate}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}@keyframes glow{0%{text-shadow:0 0 0 rgba(198,255,61,0)}100%{text-shadow:0 0 30px rgba(198,255,61,.8)}}
+.spTag{font:600 15px Saira,sans-serif;color:#cfe0ff;margin:0;position:relative;z-index:1;animation:fadeUp .8s both .7s}
+.spGo{font:800 20px "Saira Condensed",sans-serif;letter-spacing:3px;color:var(--lime);margin:24px 0 0;position:relative;z-index:1;animation:fadeUp .8s both 1s,blink 1.4s ease-in-out infinite 1.8s}
+@keyframes fadeUp{0%{transform:translateY(16px);opacity:0}100%{transform:none;opacity:1}}@keyframes blink{50%{opacity:.35}}
+.view:not(.hide){animation:viewIn .28s ease-out both}@keyframes viewIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+#vHome:not(.hide) .tile,#vHome:not(.hide) .tile2{animation:fadeUp .45s both}#vHome .tile:nth-child(2){animation-delay:.05s}#vHome .tile:nth-child(3){animation-delay:.1s}#vHome .tile:nth-child(4){animation-delay:.15s}#vHome .tile:nth-child(5){animation-delay:.2s}#vHome .tile:nth-child(6){animation-delay:.25s}#vHome .tile2{animation-delay:.3s}
+.tile,.tile2{transition:transform .15s,box-shadow .2s,filter .2s}@media (hover:hover){.tile:hover,.tile2:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.18);filter:brightness(1.08)}}
+.tile svg{transition:transform .3s}.tile:hover svg{transform:scale(1.12) rotate(-6deg)}
+.logo span{display:inline-block;animation:glow 2.4s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){#splash *,.view,.tile,.tile2,.logo span{animation:none!important}}.t5{background:linear-gradient(150deg,#c2306a,#5e0f3a)}.t6{background:linear-gradient(150deg,#ff7a1a,#a8380a)}
 .carhd{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:0 0 8px;font:700 14px Saira,sans-serif;color:#cfe0ff}.carhd b{font:800 22px "Saira Condensed",sans-serif;color:#fff}
 .ltab{width:100%;border-collapse:collapse;font:600 14px Saira,sans-serif;margin:0 0 12px}.ltab th{font-size:11px;color:#9fb0c8;text-align:center;padding:4px;border-bottom:1px solid #24324a}.ltab td{text-align:center;padding:6px 4px;border-bottom:1px solid #182235}.ltab td.tn{text-align:left;white-space:nowrap}.ltab td.tn i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.ltab td.pt{font-weight:800;color:var(--lime)}.ltab tr.me td{background:rgba(198,255,61,.08)}
 .mkt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 12px}.mkc{background:#0b1220;border:1px solid #24324a;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}.mkc b{font:800 17px "Saira Condensed",sans-serif}.mkc span{font-size:12px;color:#9fb0c8}.mkc button{margin-top:4px}
@@ -278,6 +298,7 @@ h1 span{color:var(--lime)}
   <button id="ment" aria-label="Mentalidad del equipo">EQUILIBRADO</button>
 </div>
 
+<div id="splash" role="button" tabindex="0" aria-label="Toca para empezar"><div class="spLights"><i></i><i></i></div><div class="spBall"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#0b1220" stroke-width="4"/><path d="M50 30l17 12-6 20H39l-6-20z" fill="#0b1220"/><path d="M50 4v26M67 42l27-9M61 62l17 22M39 62L22 84M33 42L6 33" stroke="#0b1220" stroke-width="4"/></svg></div><div class="spLogo">FÚTBOL <span>11</span></div><p class="spTag">11 contra 11 · Carrera · Online</p><p class="spGo">TOCA PARA EMPEZAR</p></div>
 <div class="ov" id="menu"><div class="hub">
   <header class="hubHead">
     <div class="logo">FÚTBOL <span>11</span></div>
@@ -520,7 +541,7 @@ let players=[],ball,ctrl=[null,null],MY=0,game,banner={t:0,txt:'',sub:''},parts=
 const SURN=['García','Martínez','López','Sánchez','Pérez','Gómez','Ruiz','Díaz','Moreno','Álvarez','Romero','Navarro','Torres','Ramos','Gil','Serrano','Molina','Ortiz','Castro','Rubio','Marín','Iglesias','Vidal','Herrera','Peña','Cano','Prieto','Vega','Soto','Méndez','Silva','Rossi','Costa','Müller','Dubois','Fernandes','Kane','Santos','Bruno','Okafor','Mensah','Nakamura','Kovač','Jensen','Ibáñez','Lozano','Pastor','Reyes'];
 function pName(p){return SURN[((TEAMS[p.team].seed||p.team*17)+p.i*7)%SURN.length]}
 const live=p=>!p.sent;
-function mkPlayer(team,i){const f0=FORMS['4-4-2'].s[i],f=[f0[1],f0[2],f0[0],f0[3]],d=TEAMS[team].dir;return {foot:(i*7+team*3)%4===1?-1:1,hs:(team*5+i*3)%4,boot:['#111','#f4f4f4','#ff4fa0','#c6ff3d','#ff8a1f','#3ad0ff'][(i*5+team*2)%6],team,i,role:f[2],num:f[3],pos:f0[4],run:0,bx:f[0],bz:f[1],x:f[0]*d,z:f[1]*d,vx:0,vz:0,fx:0,fz:d,ph:Math.random()*6,stun:0,kcd:0,slide:0,ka:0,kmax:0.3,drib:0,dside:1,dcd:0,pend:null,sel:0,think:Math.random()*0.4,skin:['#f1c7a3','#d9a273','#8d5a3b','#5b3a26','#e8b98f'][(team*7+i*3)%5],hair:['#2b1d14','#111','#6b4423','#d8b26a','#3a2a1e'][(team*3+i*5)%5]}}
+function mkPlayer(team,i){const f0=FORMS['4-4-2'].s[i],f=[f0[1],f0[2],f0[0],f0[3]],d=TEAMS[team].dir;return {bh:(i===0?1.05:0.92)+((team*13+i*7)%9)*0.018,bw:0.9+((team*5+i*11)%7)*0.04,foot:(i*7+team*3)%4===1?-1:1,hs:(team*5+i*3)%4,boot:['#111','#f4f4f4','#ff4fa0','#c6ff3d','#ff8a1f','#3ad0ff'][(i*5+team*2)%6],team,i,role:f[2],num:f[3],pos:f0[4],run:0,bx:f[0],bz:f[1],x:f[0]*d,z:f[1]*d,vx:0,vz:0,fx:0,fz:d,ph:Math.random()*6,stun:0,kcd:0,slide:0,ka:0,kmax:0.3,drib:0,dside:1,dcd:0,pend:null,sel:0,think:Math.random()*0.4,skin:['#f1c7a3','#d9a273','#8d5a3b','#5b3a26','#e8b98f'][(team*7+i*3)%5],hair:['#2b1d14','#111','#6b4423','#d8b26a','#3a2a1e'][(team*3+i*5)%5]}}
 function newGame(mins){
   players=[];for(let t=0;t<2;t++)for(let i=0;i<11;i++)players.push(mkPlayer(t,i));
   setFormation(0,TEAMS[0].form||'4-3-3');setFormation(1,TEAMS[1].form||'4-4-2');
@@ -1500,7 +1521,7 @@ const ease=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t)};
 function drawSkeleton(p,s,T){
   const tm=p.kit||TEAMS[p.team],gk=p.role==='GK';
   const fx=p.fx,fz=p.fz,rx=fz,rz=-fx;
-  const jy=p.jy||0,W3=(lx,y,lz)=>[p.x+rx*lx+fx*lz,y+jy,p.z+rz*lx+fz*lz];
+  const jy=p.jy||0,BH=p.bh||1,BW=p.bw||1,W3=(lx,y,lz)=>[p.x+rx*lx*BW+fx*lz,y*BH+jy,p.z+rz*lx*BW+fz*lz];
   const spd=Math.hypot(p.vx,p.vz),run=Math.min(1,spd/6.5),ph=p.ph,sw=Math.sin(ph),cw=Math.cos(ph);
   const down=p.slide>0||p.stun>0.3&&!(gk&&p.dvK>0);
   // base gait
@@ -1567,7 +1588,7 @@ function drawSkeleton(p,s,T){
   if(gk&&!down&&ball.shot&&dist(p,ball)<6&&!ball.owner){armOut=0.9;armL=armR=-2.4}
   const gReady=gk&&!down&&!(p.dvK>0)&&ball.owner!==p&&Math.abs(ball.z-p.z)<35&&run<0.6;if(gReady&&!(armOut>0.8)){hipY=0.8;thL=thR=0.35;bL=bR=0.7;lean=0.28;armOut=0.65;armL=armR=-0.5}
   if(gk&&p.pt&&!down&&!(p.dvK>0)){hipY=0.93;lean=0.05;thL=thR=0.1;bL=bR=0.25;armOut=0.72;armR=1.45+Math.sin(T*5)*0.22;armL=-0.15}
-  const items=[];const seg=(a,b,w,col,torso)=>items.push({a,b,w,col,torso});
+  const items=[];const seg=(a,b,w,col,torso)=>items.push({a,b,w:w*BW,col,torso});
   const shirt=gk?tm.gk:tm.shirt,trim=gk?'#222':tm.shirt2,shorts=gk?'#222222':tm.shorts,glove='#f4f4f4',boot=gk?'#111':(p.kit?p.boot:bootFor(p)||p.boot);
   let chest,neck;
   if(gk&&p.dvK>0){ // diving save
@@ -1618,7 +1639,7 @@ function drawSkeleton(p,s,T){
     cx.strokeStyle=q.z>cz+0.05?shade(q.col,-0.25):q.col;cx.lineWidth=w;cx.beginPath();cx.moveTo(q.A.X,q.A.Y);cx.lineTo(q.B.X,q.B.Y);cx.stroke();
     if(!LOWQ&&w>4){cx.strokeStyle='rgba(255,255,255,'+(q.torso?0.2:0.16)+')';cx.lineWidth=w*0.28;const ox=-w*0.2,oy=-w*0.08;cx.beginPath();cx.moveTo(q.A.X+ox,q.A.Y+oy);cx.lineTo(q.B.X+ox,q.B.Y+oy);cx.stroke()}
     if(q.torso){if(!gk&&w>6){cx.strokeStyle=shade(trim,q.z>cz+0.05?-0.2:0);cx.lineWidth=Math.max(1,w*0.1);const mx=q.A.X+(q.B.X-q.A.X)*0.55,my=q.A.Y+(q.B.Y-q.A.Y)*0.55;cx.beginPath();cx.moveTo(mx-w*0.5,my);cx.lineTo(mx+w*0.5,my);cx.stroke()}
-      if(s>13&&!down){const mx=(q.A.X+q.B.X)/2,my=(q.A.Y*0.4+q.B.Y*0.6);cx.fillStyle=away?'#fff':'rgba(255,255,255,0.78)';cx.font='800 '+Math.round(w*(away?0.62:0.32))+'px "Saira Condensed",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.num,mx+(away?0:w*0.2),my)}}}
+      if(s>9&&!down){const mx=(q.A.X+q.B.X)/2,my=(q.A.Y*0.4+q.B.Y*0.6),fs=Math.max(7,Math.round(w*(away?0.66:0.34))),tx=mx+(away?0:w*0.2);cx.font='800 '+fs+'px "Saira Condensed",sans-serif';cx.textAlign='center';cx.textBaseline='middle';if(away&&!LOWQ){cx.lineWidth=Math.max(1.5,fs*0.16);cx.strokeStyle=shade(trim,-0.35);cx.lineJoin='round';cx.strokeText(p.num,tx,my)}cx.fillStyle=away?(gk?'#111':'#fff'):'rgba(255,255,255,0.8)';cx.fillText(p.num,tx,my)}}}
   // head
   const hd=P(neck[0],neck[1]+0.16,neck[2]);if(hd.zc<0.8)return;const hr=Math.max(2,hd.s*0.125);
   const crt=camR(),sideK=fx*crt.x+fz*crt.z;
@@ -1796,6 +1817,7 @@ function drawBenches(){const nx=nearX(),sx=nx?-nx:(nearSide()===0?1:-1);for(cons
     for(const zz of [z0,z1]){q=quad([xa,0,zz],[xb,0,zz],[xb,1.95,zz],[xa,1.95,zz]);if(q){cx.fillStyle='rgba(190,215,240,0.22)';cx.fill()}}}}
 /* ---------- novedades ---------- */
 const NEWS=[
+ {t:'2026-12-08T00:15:00+01:00',h:'Pantalla de inicio y jugadores únicos',c:'#c6ff3d',l:['Nueva pantalla de inicio animada con focos y balón','Menú más pulido: animaciones de entrada y botones que reaccionan','Cada jugador tiene su altura y su complexión: altos, bajos, delgados y fuertes','Dorsales con contorno que se leen desde más lejos']},
  {t:'2026-12-07T23:59:00+01:00',h:'Modo Carrera y eventos de 1 minuto',c:'#c2306a',l:['Carrera: liga de 8 equipos a una vuelta, tabla de clasificación y temporadas','Ganas dinero de club por resultados y goles, y premio según tu puesto final','Mercado de fichajes: los fichajes mejoran la media de tu plantilla y a tus compañeros','Evento diario de 1 minuto con una regla especial que cambia cada día','Clasificación del evento con los jugadores que ves online']},
  {t:'2026-12-07T23:40:00+01:00',h:'Repetición en cámara lenta',c:'#9b5de5',l:['Tercera toma de cada gol: cámara lenta ×0,25 girando alrededor del balón','Repeticiones más suaves, sin saltos entre fotogramas']},
  {t:'2026-12-07T23:25:00+01:00',h:'Sonido de estadio',c:'#ff9f1c',l:['El público se va encendiendo cuando hay peligro cerca del área, en córners y en faltas','El golpeo suena según la potencia: toque suave, pase o chutazo','El narrador tiene el doble de frases: chutazos, robos, salidas del portero y ocasiones']},
@@ -2554,6 +2576,7 @@ lbInit();
 function carTiles(){const t=$('carTile');if(t&&CAR){const r=carRank(),k=r.findIndex(x=>x.i===0);t.textContent='Temporada '+CAR.s+' · '+(k+1)+'º con '+(r[k].g*3+r[k].e)+' pts'}const e=$('evTile');if(e)e.textContent='Hoy: '+evToday().n}
 carTiles();
 
+{const sp=$('splash');const go0=()=>{if(sp.classList.contains('out'))return;audio();sp.classList.add('out');sfx.whistle(1);setTimeout(()=>{sfx.ooh()},250);setTimeout(()=>sp.remove(),600)};sp.addEventListener('click',go0);addEventListener('keydown',e=>{if(document.getElementById('splash')&&(e.key==='Enter'||e.key===' ')){e.stopImmediatePropagation();go0()}},true)}
 window.__F11={get CAR(){return CAR},get MODE(){return MODE},get tens(){return TENS},get ac(){return AC},get crowd(){return crowd},get game(){return game},get players(){return players},get ball(){return ball},get ctrl(){return ctrl},GKR,TEAMS,inp,set MYF(v){}};
 initNet();
 // idle camera for menu backdrop
