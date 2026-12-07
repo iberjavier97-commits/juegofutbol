@@ -574,6 +574,7 @@ function worldAxis(a){if(SPC.on&&SPC.ctl){const fx=SPC.s,fz=SPC.c;return {x:a.x*
 function viewXZ(x,z){if(FLIP){x=-x;z=-z}if(TV){const t=x;x=z;z=-t}return [x,z]}
 function act(kind,hold){if(game&&game.state==='setpiece'&&kind[0]==='d')kind='dr';if(NET.role==='guest'&&kind==='dr'&&game&&game.state==='setpiece'&&game.sp&&game.sp.t===MY){LSP.c=LSP.c>=1?-1:LSP.c+1;tone(660+LSP.c*120,0.06,'sine',0.05);return}if(NET.role==='guest'){if(game&&!ball.owner&&ball.passTo&&ball.passTo.team===MY&&kind!=='sw'){LQ.k=kind;LQ.at=performance.now()}NET.cnt[kind]++;{const m=me();if(m&&(kind==='sh'||kind==='pa'||kind==='lb')&&ball.owner===m&&game.state==='play'&&!game.cor){m.kt=kind==='sh'?'shot':kind==='lb'?'lob':'pass';m.kf=m.foot||1;m.kmax=1;m.ka=kind==='sh'?1:0.85;m.kdur=kind==='sh'?0.5:0.34}}if(kind in NET.hold)NET.hold[kind]=hold;if(kind[0]==='s'&&kind!=='sw')NET.hold.sh=hold;return}if(NET.role==='spec')return;runAct(0,kind,worldAxis(axis()),hold)}
 function runAct(t,kind,a,hold){const h=ctrl[t];if(!h||!game)return;
+  if(h.ru&&ball.owner===h){if(!h.ruFn&&['sh','pa','lb','th','pw','sl','sr','sc','sd'].includes(kind)){const k2=kind==='sh'||kind[0]==='s'?'lb':kind;h.ruFn=()=>runAct(t,k2,a,hold)}return}
   if(game.state==='play'&&!ball.owner&&ball.passTo&&ball.passTo.team===t&&(kind==='sh'||kind==='pa'||kind==='dr'||kind==='lb'||kind==='sl'||kind==='sr'||kind==='sc'||kind==='sd'||kind==='th'||kind==='pw'||kind[0]==='d')){const r=ball.passTo;ctrl[t]=r;r.queued={kind,a,hold,t:2.5};if(t===MY)tone(990,0.05,'sine',0.05);return}
   if(game.cor&&game.cor.t===t&&game.cor.phase==='wait'&&ball.owner===players[game.cor.tk]){if(['pa','lb','th','pw','sh','sl','sr','sc','sd'].includes(kind)){const c=game.cor;c.q={kind:kind==='pa'||kind==='pw'?'pa':kind==='lb'||kind==='th'?'lb':'sh',a};c.phase='run';c.rt=0}return}
   if(game.sp&&(game.state==='setpiece'||game.sp.wall&&kind==='sh'&&t!==game.sp.t&&game.sp.since<1.2)){spAct(t,kind,hold);return}
@@ -904,6 +905,7 @@ const CH=[null,null];function chasers(){
   return res;
 }
 function aiCarrier(p,dt){
+  if(p.ru){if(!p.ruFn){p.ruW=(p.ruW||0)+dt;if(p.ruW>1.1)p.ruFn=()=>{p.think=0}}return {x:0,z:0,sp:0}}
   const d=TEAMS[p.team].dir,gz=PL*d,toG=Math.hypot(gz-p.z,p.x);
   let press=99,near=null;for(const o of players){if(o.team===p.team)continue;const dd=dist(o,p);if(dd<press){press=dd;near=o}}
   p.think-=dt;
@@ -1055,6 +1057,9 @@ function update(dt){
     if(p.gu>0){p.gu-=dt;p.dvK=Math.max(0,Math.min(1,p.gu/0.35));p.vx=p.vz=0;if(p.gu<=0)p.dvK=0;if(ball.owner!==p)continue}
     if(p.ppass){p.ppass.t-=dt;if(p.ppass.t<=0){const q=p.ppass;p.ppass=null;if(ball.owner===p&&game.state==='play'||ball.owner===p&&game.state==='kickoff'){if(game.state==='kickoff')game.state='play';passTo(p,q.tg,q.long,q.lead)}}}
     if(p.pend){p.pend.t-=dt;if(p.pend.t<=0){const q=p.pend;p.pend=null;if(ball.owner===p)shoot(p,q.power,q.aim,q.mode)}}
+    if(p.ru){if(ball.owner!==p||game.state!=='play'){p.ru=null;p.ruFn=null}else{const R=p.ru,ex=R.x-p.x,ez=R.z-p.z,el=Math.hypot(ex,ez)||1;p.fx=ex/el;p.fz=ez/el;
+      if(p.ruFn){const sp=el>2?7.4:5.2,st=Math.min(el-0.55,sp*dt);if(st>0){p.x+=ex/el*st;p.z+=ez/el*st;p.vx=ex/el*sp;p.vz=ez/el*sp;p.ph+=sp*dt*2.2}if(el<0.75){const f=p.ruFn;p.ru=null;p.ruFn=null;p.vx*=0.4;p.vz*=0.4;f()}}else{p.vx=p.vz=0}
+      continue}}
     if(p.drib>0){p.drib-=dt;p.x+=p.vx*dt*0.0;}
     let tvx=0,tvz=0,acc=14;
     if(p.slide>0){p.slide-=dt;p.vx*=Math.pow(0.15,dt);p.vz*=Math.pow(0.15,dt);
@@ -1113,6 +1118,7 @@ function update(dt){
 }
 function updateBall(dt){
   const b=ball;
+  if(b.owner&&b.owner.ru){b.trail.length=0;b.x=b.owner.ru.x;b.z=b.owner.ru.z;b.y=0.11;b.vx=b.vy=b.vz=0;b.passTo=null;b.shot=false;return}
   if(b.owner&&b.owner.role==='GK'&&!b.owner.gkf){b.trail.length=0;const p=b.owner,h=gkHands(p);const k=Math.min(1,dt*25);b.x+=(h[0]-b.x)*k;b.y+=(h[1]-b.y)*k;b.z+=(h[2]-b.z)*k;b.vx=p.vx;b.vz=p.vz;b.vy=0;b.passTo=null;b.shot=false;return}
   if(b.owner&&game.cor&&game.cor.phase!=='done'&&b.owner===players[game.cor.tk]){b.trail.length=0;b.x=game.cor.bx;b.z=game.cor.bz;b.y=0.11;b.vx=b.vz=b.vy=0;b.passTo=null;b.shot=false;return}
   if(b.owner&&b.owner.thr){const p=b.owner;b.trail.length=0;b.x=p.x+p.fx*0.05;b.z=p.z+p.fz*0.05;b.y=2.25;b.vx=b.vz=b.vy=0;b.passTo=null;b.shot=false;return}
@@ -1219,7 +1225,7 @@ function doRestart(){corClear();
   const r=game.restart;if(r.type==='soend'){endMatch();return}if(r.type==='half'){kickoffSetup(r.team);return}if(r.type==='pen'||r.type==='fk'){setupSetPiece(r);return}ball.x=r.x;ball.z=r.z;ball.y=0.11;ball.vx=ball.vy=ball.vz=0;
   let tk=null,bd=1e9;for(const p of players){if(p.team!==r.team)continue;if(r.type==='goalkick'&&p.role!=='GK')continue;if(r.type!=='goalkick'&&p.role==='GK')continue;const d=Math.hypot(p.x-r.x,p.z-r.z);if(d<bd){bd=d;tk=p}}
   const inx=r.type==='throw'?-Math.sign(r.x):0;tk.x=r.x+inx*0.6;tk.z=r.z;tk.vx=tk.vz=0;
-  if(r.type==='corner'){tk.fx=-Math.sign(r.x)*0.7;tk.fz=-Math.sign(r.z)*0.7}else if(r.type==='throw'){tk.fx=inx;tk.fz=0;tk.thr=1}else if(r.type==='goalkick'){tk.fx=0;tk.fz=TEAMS[r.team].dir;tk.gkf=1;tk.z=r.z-TEAMS[r.team].dir*1.2}else{tk.fx=0;tk.fz=TEAMS[r.team].dir}
+  if(r.type==='corner'){tk.fx=-Math.sign(r.x)*0.7;tk.fz=-Math.sign(r.z)*0.7}else if(r.type==='throw'){tk.fx=inx;tk.fz=0;tk.thr=1}else if(r.type==='goalkick'){const gd=TEAMS[r.team].dir;tk.fx=0;tk.fz=gd;tk.gkf=1;tk.x=r.x-Math.sign(r.x||1)*1.2;tk.z=r.z-gd*5.5;tk.ru={x:r.x,z:r.z};tk.ruFn=null;tk.ruW=0;{const ex=r.x-tk.x,ez=r.z-tk.z,el=Math.hypot(ex,ez);tk.fx=ex/el;tk.fz=ez/el}}else{tk.fx=0;tk.fz=TEAMS[r.team].dir}
   // push opponents away from the taker
   const R0=9.15;tk.prot=1;for(const p of players)if(p.team!==r.team&&dist(p,tk)<R0){const dx=p.x-tk.x,dz=p.z-tk.z,l=Math.hypot(dx,dz)||1;p.x=tk.x+dx/l*R0;p.z=tk.z+dz/l*R0}
   ball.owner=tk;ball.last=tk.team;tk.think=0.6;game.state='play';
