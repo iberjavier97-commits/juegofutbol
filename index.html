@@ -629,7 +629,7 @@ function callOffside(p){p.cmp=1.4;ball.offT=null;ball.owner=null;ball.passTo=nul
 function passTo(p,t,long,lead){
   // assisted pass: solve speed so the ball arrives at the receiver's run
   const hand=gkHold(p)&&!p.prot;
-  const K=1.05;let tx=t.x,tz=t.z,sp=10,vy=0,ft=0.5,lofted=long||(lead?dist(p,t)>36:dist(p,t)>28);const dd=TEAMS[p.team].dir;
+  const K=1.05;let tx=t.x,tz=t.z,sp=10,vy=0,ft=0.5,lofted=long||(lead?dist(p,t)>36:dist(p,t)>28);if(hand)lofted=!!long;const dd=TEAMS[p.team].dir;
   for(let it=0;it<3;it++){tx=t.x+t.vx*ft*0.7;tz=t.z+t.vz*0.7*ft;if(lead){tz=clamp(t.z+dd*lead,-PL+3,PL-3);tx=clamp(t.x*0.85,-PW+3,PW-3)}const L=Math.hypot(tx-p.x,tz-p.z);
     if(lofted){vy=clamp(L*0.2,4,9);ft=2*vy/GRAV;sp=Math.max(8,(L-1.2)/ft)}
     else{vy=0;sp=clamp(10.5+K*L,14,34);const r=1-K*L/sp;ft=r>0.02?-Math.log(r)/K:2.5}}
@@ -1110,6 +1110,7 @@ function update(dt){
     for(const q of players){if(q===p||q.sent)continue;const dx=p.x-q.x,dz=p.z-q.z,dd=dx*dx+dz*dz;if(dd<0.7&&dd>1e-4){const l=Math.sqrt(dd);p.x+=dx/l*(0.84-l)*0.5;p.z+=dz/l*(0.84-l)*0.5}}
     p.x+=p.vx*dt;p.z+=p.vz*dt;p.x=clamp(p.x,-PW-4,PW+4);p.z=clamp(p.z,-PL-4,PL+4);
     if(gkHold(p)&&!inBox(p,0.4)){const sg=-TEAMS[p.team].dir,lim=PL-16.5+0.4,bw=20.16-0.4;if(p.z*sg<lim){p.z=lim*sg;if(p.vz*sg<0)p.vz=0}if(Math.abs(p.x)>bw){p.x=Math.sign(p.x)*bw;p.vx=0}}
+    if(gkHold(p)){const sg=-TEAMS[p.team].dir;if(p.z*sg>PL-0.4){p.z=(PL-0.4)*sg;if(p.vz*sg>0)p.vz=0}}
     const v=Math.hypot(p.vx,p.vz);if(v>0.4&&p.slide<=0&&p.drib<=0&&!p.pend){p.fx+=(p.vx/v-p.fx)*Math.min(1,dt*10);p.fz+=(p.vz/v-p.fz)*Math.min(1,dt*10);const fl=Math.hypot(p.fx,p.fz)||1;p.fx/=fl;p.fz/=fl}
     p.ph+=v*dt*2.2;
   }
@@ -1747,6 +1748,7 @@ function drawBenches(){const nx=nearX(),sx=nx?-nx:(nearSide()===0?1:-1);for(cons
     for(const zz of [z0,z1]){q=quad([xa,0,zz],[xb,0,zz],[xb,1.95,zz],[xa,1.95,zz]);if(q){cx.fillStyle='rgba(190,215,240,0.22)';cx.fill()}}}}
 /* ---------- novedades ---------- */
 const NEWS=[
+ {t:'2026-12-07T22:40:00+01:00',h:'Porteros de verdad',c:'#21c46b',l:['El portero ya no puede salir del área con el balón en las manos (ni tú ni la IA)','Saque de puerta con carrerilla: PASE en corto, TIRO en largo','Saca con la mano en los pases cortos y de volea en los largos','Botón SALE EL PORTERO: cierra el ángulo y achica en vez de correr recto al balón','Fuera del área el portero juega con el pie']},
  {t:'2026-12-07T22:35:00+01:00',h:'Comandos',c:'#ffd23f',l:['Nueva caja de comandos en Perfil','Escribe /monedas 5000 para sumar monedas']},
  {t:'2026-12-04T23:30:00+01:00',h:'Gran lavado de cara',c:'#3fa2ff',l:['Cámara más cerca: los jugadores se ven más grandes','Público con cabeza y hombros, y flashes en los partidos de noche','Botones táctiles nuevos, semitransparentes','Temblor de cámara en goles, palos y chutazos, destello al marcar y césped que salta en las entradas','El teclado funciona igual en distribuciones no QWERTY']},
  {t:'2026-12-02T16:00:00+01:00',h:'Tienda, monedas, XP y recompensas',c:'#ffb347',l:['Ganas monedas y XP en cada partido: victoria, goles, portería a cero, dificultad, Copa y racha de días','Tienda con rarezas (común, poco común, raro, épico y legendario): efectos de gol, equipaciones, celebraciones, balones, botas y estadios','Efectos de gol: confeti, fuegos artificiales, tormenta de rayos, lluvia de oro y el legendario Infierno de fuego','Nuevas celebraciones: ¡Siuuu!, Silencio y Mortal hacia atrás','Niveles de jugador con premios, 3 retos diarios, racha de días y cofre sorpresa cada 5 partidos','Perfil con vitrina de copas y medallas, 20 logros, estadísticas y rango online (Bronce → Leyenda)']},
