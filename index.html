@@ -2416,6 +2416,7 @@ $('joinBtn').addEventListener('click',()=>joinGame($('code').value));
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')joinGame($('code').value)});
 $('cancelBtn').addEventListener('click',()=>{leaveNet();netMsg('Partida cancelada.');renderOpen()});
 $('rotGo').addEventListener('click',()=>document.body.classList.add('portraitOk'));
+window.__F11={get game(){return game},get players(){return players},get ball(){return ball},get ctrl(){return ctrl},GKR,TEAMS,inp,set MYF(v){}};
 initNet();
 // idle camera for menu backdrop
 newGame(4);game.state='menu';
