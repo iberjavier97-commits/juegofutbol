@@ -906,6 +906,15 @@ function findSpace(p,x,z,d){const now=game.t||0;if(p.spc&&now-p.spc.t<0.7&&Math.
     const sc=Math.min(md,7)*1.2+lane-(L>30?(L-30)*0.3:0)-(L<6?3:0);if(sc>bs){bs=sc;best={x:cx0,z:cz0}}}
   p.spc={x:best.x,z:best.z,t:now,bx:x,bz:z};return p.spc}
 function predictBall(t){if(ball.owner)return {x:ball.x+ball.owner.vx*t,z:ball.z+ball.owner.vz*t};const k=Math.max(0,1-t*0.55);return {x:ball.x+ball.vx*t*k,z:ball.z+ball.vz*t*k}}
+const COV=[null,null],LANE=[null,null];
+function coverRoles(ch){for(let t=0;t<2;t++){COV[t]=LANE[t]=null;const o=ball.owner;if(!o||o.team===t||SAFE(o))continue;const d=TEAMS[t].dir,gz=-PL*d;
+    // most dangerous receiver: nearest opponent ahead of the carrier, toward our goal
+    let rc=null,rb=1e9;for(const q of players){if(q.team===o.team||q===o||q.sent||q.role==='GK')continue;const fwd=(o.z-q.z)*d;const dd=dist(q,o);if(dd<4||dd>30)continue;const sc=dd-fwd*0.5;if(sc<rb){rb=sc;rc=q}}
+    const pool=players.filter(q=>q.team===t&&!q.sent&&q.role!=='GK'&&q!==ch[t]&&q!==ctrl[t]);
+    let cv=null,cb=1e9;for(const q of pool){const dd=dist(q,o)+(BACK[q.role]?3:0)+(q.role==='ST'||q.role==='W'?8:0);if(dd<cb){cb=dd;cv=q}}COV[t]=cb<18?cv:null;
+    if(rc){let ln=null,lb=1e9;for(const q of pool){if(q===COV[t])continue;const mx=o.x+(rc.x-o.x)*0.5,mz=o.z+(rc.z-o.z)*0.5,dd=Math.hypot(q.x-mx,q.z-mz)+(q.role==='ST'?6:0);if(dd<lb){lb=dd;ln=q}}if(lb<14){LANE[t]=ln;ln.laneTo=rc}}}}
+function spread(p,tx,tz){const R0=6.5;let ox=0,oz=0;for(const q of players){if(q===p||q.team!==p.team||q.sent||q.role==='GK')continue;const dx=tx-q.x,dz=tz-q.z,dd=Math.hypot(dx,dz);if(dd<R0&&dd>0.01){const k=(R0-dd)/R0;ox+=dx/dd*k*3;oz+=dz/dd*k*3}}
+  return {x:clamp(tx+ox,-PW+1,PW-1),z:clamp(tz+oz,-PL+2,PL-2)}}
 const CH=[null,null];function chasers(){
   const res=[null,null];
   for(let t=0;t<2;t++){let best=null,bs=1e9;for(const p of players){if(p.team!==t||p.role==='GK'||p.sent)continue;if(p===ctrl[t])continue;
@@ -997,11 +1006,14 @@ function updateAI(p,dt,ch){if(p.wallRun&&game.w12&&game.w12.from===p&&ball.passT
   if(ball.passTo&&ball.passTo.team!==p.team&&!ball.owner){for(let t=0.15;t<=1.2;t+=0.15){const pb=predictBall(t);if(Math.hypot(pb.x-p.x,pb.z-p.z)<6.0*t){return {tx:pb.x,tz:pb.z,sp:7}}}}
   // second defender closes space between carrier and goal
   const f=formationTarget(p);
-  if(ball.owner&&!SAFE(ball.owner)&&ball.owner.team!==p.team&&dist(p,ball.owner)<11&&p.role!=='ST'&&p.role!=='W'&&p.role!=='SS'&&(!BACK[p.role]||ball.owner.z*d<DLINE[p.team]+3)){const o=ball.owner,gz=-PL*d;
-    if(p.team===1&&DF.press2&&dist(p,o)<7)return {tx:o.x+o.vx*0.35,tz:o.z+o.vz*0.35+(gz-o.z)*0.06,sp:6.4,press:true};
-    return {tx:o.x*0.7+0*0.3,tz:o.z+(gz-o.z)*0.18,sp:5.6}}
+  if(ball.owner&&!SAFE(ball.owner)&&ball.owner.team!==p.team){const o=ball.owner,gz=-PL*d;
+    if(p===COV[p.team]){ // cover: goal-side of the carrier, a few metres behind the presser
+      const l=Math.hypot(o.x,gz-o.z)||1,k=clamp(l*0.35,5,9),g=spread(p,o.x+(-o.x)/l*k,o.z+(gz-o.z)/l*k);
+      return {tx:g.x,tz:g.z,sp:6.4}}
+    if(p===LANE[p.team]&&p.laneTo){const r=p.laneTo,u=0.5,g=spread(p,o.x+(r.x-o.x)*u,o.z+(r.z-o.z)*u);return {tx:g.x,tz:g.z,sp:6.6}}}
   if(p.run>0&&p.runTo&&teamHasBall(p.team))return {tx:p.runTo.x,tz:p.runTo.z,sp:8};
-  return {tx:f.x,tz:f.z,sp:p.run>0?7.6:dist(p,f)>6?6.2:dist(p,f)>2?4.5:2.5};
+  const g=spread(p,f.x,f.z);
+  return {tx:g.x,tz:g.z,sp:p.run>0?7.6:dist(p,g)>6?6.2:dist(p,g)>2?4.5:2.5};
 }
 
 /* ---------- update ---------- */
@@ -1055,7 +1067,7 @@ function update(dt){
       const rr={ST:0.5,SS:0.45,W:0.4,AM:0.22,CM:0.12,WM:0.2}[p.role]||0;
       if(rr&&on&&fwd&&pz>oz-4&&opp-pz<12&&['CM','AM','DM','SS','CB','FB','WM','W'].includes(o.role)&&Math.random()<dt*rr){p.run=1.6+Math.random()*0.9;
         const ch=p.role==='W'?Math.sign(p.x*d||1)*clamp(Math.abs(p.x)-6,6,20):clamp(p.x*d+(Math.random()-0.5)*8,-14,14);p.runTo={x:ch*d,z:clamp(opp+8,opp+3,PL-6)*d}}}}
-  const ch=chasers();
+  const ch=chasers();coverRoles(ch);
   const live=game.state==='play'||game.state==='kickoff';
   // move players
   for(const p of players){
@@ -1760,6 +1772,7 @@ function drawBenches(){const nx=nearX(),sx=nx?-nx:(nearSide()===0?1:-1);for(cons
     for(const zz of [z0,z1]){q=quad([xa,0,zz],[xb,0,zz],[xb,1.95,zz],[xa,1.95,zz]);if(q){cx.fillStyle='rgba(190,215,240,0.22)';cx.fill()}}}}
 /* ---------- novedades ---------- */
 const NEWS=[
+ {t:'2026-12-07T23:10:00+01:00',h:'IA rival más lista',c:'#e0262f',l:['Un jugador presiona al que lleva el balón, otro le cubre la espalda y otro corta la línea de pase','El resto del equipo mantiene su zona y se reparte el campo: ya no se amontonan','Más balones recuperados por la presión']},
  {t:'2026-12-07T22:55:00+01:00',h:'Controles más finos',c:'#3fa2ff',l:['El pase va al compañero que está hacia donde apuntas con el joystick (si no hay nadie, al espacio)','Barra de potencia encima del jugador al mantener TIRO','REGATE con un toque: toque rápido, te adelantas el balón y arrancas · doble toque: bicicleta']},
  {t:'2026-12-07T22:40:00+01:00',h:'Porteros de verdad',c:'#21c46b',l:['El portero ya no puede salir del área con el balón en las manos (ni tú ni la IA)','Saque de puerta con carrerilla: PASE en corto, TIRO en largo','Saca con la mano en los pases cortos y de volea en los largos','Botón SALE EL PORTERO: cierra el ángulo y achica en vez de correr recto al balón','Fuera del área el portero juega con el pie']},
  {t:'2026-12-07T22:35:00+01:00',h:'Comandos',c:'#ffd23f',l:['Nueva caja de comandos en Perfil','Escribe /monedas 5000 para sumar monedas']},
