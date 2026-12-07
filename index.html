@@ -1731,6 +1731,7 @@ function drawBenches(){const nx=nearX(),sx=nx?-nx:(nearSide()===0?1:-1);for(cons
     for(const zz of [z0,z1]){q=quad([xa,0,zz],[xb,0,zz],[xb,1.95,zz],[xa,1.95,zz]);if(q){cx.fillStyle='rgba(190,215,240,0.22)';cx.fill()}}}}
 /* ---------- novedades ---------- */
 const NEWS=[
+ {t:'2026-12-07T22:30:00+01:00',h:'Regalo de 5000 monedas',c:'#ffd23f',l:['Enlace especial que suma 5000 monedas una sola vez a la partida guardada']},
  {t:'2026-12-04T23:30:00+01:00',h:'Gran lavado de cara',c:'#3fa2ff',l:['Cámara más cerca: los jugadores se ven más grandes','Público con cabeza y hombros, y flashes en los partidos de noche','Botones táctiles nuevos, semitransparentes','Temblor de cámara en goles, palos y chutazos, destello al marcar y césped que salta en las entradas','El teclado funciona igual en distribuciones no QWERTY']},
  {t:'2026-12-02T16:00:00+01:00',h:'Tienda, monedas, XP y recompensas',c:'#ffb347',l:['Ganas monedas y XP en cada partido: victoria, goles, portería a cero, dificultad, Copa y racha de días','Tienda con rarezas (común, poco común, raro, épico y legendario): efectos de gol, equipaciones, celebraciones, balones, botas y estadios','Efectos de gol: confeti, fuegos artificiales, tormenta de rayos, lluvia de oro y el legendario Infierno de fuego','Nuevas celebraciones: ¡Siuuu!, Silencio y Mortal hacia atrás','Niveles de jugador con premios, 3 retos diarios, racha de días y cofre sorpresa cada 5 partidos','Perfil con vitrina de copas y medallas, 20 logros, estadísticas y rango online (Bronce → Leyenda)']},
  {t:'2026-12-02T15:23:00+01:00',h:'Apartado de novedades',c:'#c6ff3d',l:['Esta página: aquí verás cada actualización con su fecha y hora','Las actualizaciones ahora se suben solas a tu app de GitHub']},
@@ -1885,6 +1886,7 @@ function loadP(){let o={};try{o=JSON.parse(localStorage.getItem('f11-prog')||'{}
   return r}
 let PR=loadP();
 function saveP(){try{localStorage.setItem('f11-prog',JSON.stringify(PR))}catch(e){}}
+try{if(new URLSearchParams(location.search).get('regalo')==='javi5000'&&!localStorage.getItem('f11-regalo5000')){PR.coins+=5000;saveP();localStorage.setItem('f11-regalo5000','1');history.replaceState(null,'',location.pathname)}}catch(e){}
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const fmtN=n=>Math.round(n).toLocaleString('es-ES');
 function ensureDay(){const d=dk(new Date());if(PR.day&&PR.day.d===d)return;let h=0;for(const ch of d)h=(h*31+ch.charCodeAt(0))>>>0;const rnd=()=>{h=(h*1103515245+12345)>>>0;return h/4294967296};
