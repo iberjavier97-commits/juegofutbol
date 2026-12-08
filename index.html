@@ -556,11 +556,12 @@ const NAR={0:['¡Arranca el partido!','¡Echa a rodar el balón!','¡Comienza el
   9:['Fuera de juego.','Bandera arriba. Fuera de juego.','Se adelantó. Fuera de juego.'],10:['Final de la primera parte.','Descanso. Todo por decidir.'],11:['¡Nos vamos a los penaltis!','¡Penaltis! ¡Qué emoción!'],12:['¡Final del partido!','¡Se acabó! ¡Pita el final!'],13:['¡Uy! ¡Por poco!','¡Se marcha fuera por muy poco!','¡Rozando el palo!','¡Lo tenía! ¡Por centímetros!'],14:['¡Qué jugada!','¡Le ha dejado sentado!','¡Qué regate!','¡Magia pura!'],
   15:['¡Chutazo!','¡Qué misil!','¡Le pegó con el alma!'],16:['¡Balón recuperado!','¡Buena presión!','¡Se la roba!'],17:['¡Sale el portero!','¡Achica el portero!'],18:['¡Peligro!','¡Ojo, que llega!','¡Ocasión clarísima!'],19:['¡Campeones! ¡{T} levanta el trofeo!','¡Son campeones! ¡Qué noche para {T}!','¡El trofeo es para {T}! ¡Campeones!']};
 let narT=0,narV=null;
-const TRL={n:0,sH:null,until:0,g:0,taps:[]};
+const TRL={n:0,k:0,sH:null,until:0,g:0,taps:[]};
 function trollFx(){ // always speaks, even with commentary off or sound muted
-  TRL.until=performance.now()+5200;TRL.g=1.6;say('⚠ HAS SIDO HACKEADA ⚠','por el hacker del dembow · ¡KELOKE!',4);buzz([90,50,90,50,250]);
+  const again=TRL.k++>0;TRL.until=performance.now()+6500;TRL.g=2.2;
+  if(again)say('⚠ VOLVISTE A SER HACKEADA ⚠','por el hacker más perrón de la ciudad · SIX SEVEN · ¡KELOKE!',5);else say('⚠ HAS SIDO HACKEADA ⚠','por el hacker del dembow · ¡KELOKE!',5);buzz([90,50,90,50,250]);
   trollSnd();
-  try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();try{ss.resume()}catch(e){}const u=new SpeechSynthesisUtterance('Has sido jakeada por el jáker del dembow. ¡Keloke! Pene, pene.');u.lang='es-ES';u.rate=1.02;u.pitch=1.1;u.volume=1;
+  try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();try{ss.resume()}catch(e){}const u=new SpeechSynthesisUtterance(again?'Volviste a ser jakeada por el jáker más perrón de la ciudad. ¡Sics séven! ¡Keloke!':'Has sido jakeada por el jáker del dembow. ¡Keloke! Pene, pene.');u.lang='es-ES';u.rate=1.02;u.pitch=1.1;u.volume=1;
     if(!narV){const vs=ss.getVoices();narV=vs.find(v=>/^es(-|_)ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}if(narV)u.voice=narV;narT=performance.now();ss.speak(u)}catch(e){}}
 function trollSnd(){if(!AC)return;try{if(AC.state==='suspended')AC.resume().catch(()=>{});const t0=AC.currentTime; // straight to the speakers, ignores mute
   for(let i=0;i<4;i++){const t=t0+i*0.16,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(i%2?660:990,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.14);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+0.16)}}catch(e){}}
@@ -2710,7 +2711,7 @@ function hostSend(){
   const snap={t:Math.round(hn),ak:NET.gAck||0,v:++NET.seq,p:pl,b:[r2(b.x),r2(b.y),r2(b.z),r1(b.vx),r1(b.vz),own,b.shot?1:0,r1(b.vy),b.passTo?players.indexOf(b.passTo):-1],hk:HACK[1]?1:0,g:[game.score[0],game.score[1],r1(game.clock),stc,ctrl[0]?players.indexOf(ctrl[0]):-1,ctrl[1]?players.indexOf(ctrl[1]):-1,game.gid||0,game.half?1:0],e:NET.ev};
   if(game.sp){const q=game.sp;snap.sp=[q.k==='pen'?1:0,q.t,r2(q.bx),r2(q.bz),r2(q.ax),r2(q.ay),q.c,r2(q.ps),{aim:0,run:1,done:2}[q.phase]||0,r1(Math.min(q.cam,9)),q.taker,q.id,r1(q.since||0),q.msg||'',q.para?1:0]}
   if(game.cor){const c=game.cor;snap.ck=[c.t,r2(c.bx),r2(c.bz),{wait:0,run:1,done:2}[c.phase]||0,r1(c.after||0),c.tk]}
-  if(banner.t>0)snap.bn=[String(banner.txt).slice(0,40),String(banner.sub||'').slice(0,40),r1(banner.t),r1(banner.max||1)];
+  if(banner.t>0)snap.bn=[String(banner.txt).slice(0,40),String(banner.sub||'').slice(0,70),r1(banner.t),r1(banner.max||1)];
   if(game.state==='over'&&game.st){snap.st=game.st;snap.rr=[NET.hostRe?1:0]}
   snap.gl=(game.goals||[]).slice(-8).map(g=>[g.t,g.m,g.n,g.y||'',(g.o?1:0)|(g.h?2:0)]);snap.eq=eqArr();snap.cd=[game.red[0],game.red[1]];if(game.state==='half')snap.hs=statsArr();if(game.so)snap.so=[game.so.g[0],game.so.g[1],game.so.k[0].join(''),game.so.k[1].join('')];
   snap.wx=[['dia','tarde','noche'].indexOf(WX.tod),['sol','lluvia','nieve'].indexOf(WX.wx)];if(game.state==='replay')snap.gz=game.goalZ;
